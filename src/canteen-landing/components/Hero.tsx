@@ -74,17 +74,19 @@ export default function Hero({ onOrderNow }: { onOrderNow: () => void }) {
               {l}
             </span>
           ))}
+        </h1>
+        <p className="hs-hero-sub hs-t-lead">{d.sub}</p>
+        <div className="hs-hero-cta-wrap">
+          <Cta text={d.cta} mod="hs-cta--l" onClick={onOrderNow} />
+        </div>
+        <div className="hs-hero-pills">
           {d.pills.map((p) => (
-            <span key={p.text} className="hs-hero-pill" style={{ left: p.x, top: p.y }}>
+            <span key={p.text} className="hs-hero-pill">
               <span className="hs-tag" style={vars({ '--hs-r': `${p.r}deg` })}>
                 {p.text}
               </span>
             </span>
           ))}
-        </h1>
-        <p className="hs-hero-sub hs-t-lead">{d.sub}</p>
-        <div className="hs-hero-cta-wrap">
-          <Cta text={d.cta} mod="hs-cta--l" onClick={onOrderNow} />
         </div>
       </div>
 
