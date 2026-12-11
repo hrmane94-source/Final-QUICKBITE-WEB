@@ -1,0 +1,204 @@
+.hs-hero {
+  --hs-d: clamp(calc(22 * var(--u)), min(62vw, 80vh), calc(56 * var(--u)));
+  z-index: 0;
+  min-height: max(100svh, calc(37.5 * var(--u)));
+  padding: max(96px, calc(6 * var(--u))) var(--hs-m) 0;
+  overflow-x: clip;
+  overflow-y: visible;
+  text-align: center;
+}
+.hs-hero-copy {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.hs-hero-title {
+  position: relative;
+  z-index: 3;
+  display: inline-block;
+}
+.hs-hero-line {
+  display: block;
+  white-space: nowrap;
+}
+.hs-hero-pill {
+  position: absolute;
+  z-index: 2;
+  will-change: transform;
+}
+.hs-hero-sub {
+  position: relative;
+  z-index: 3;
+  margin-top: calc(1.375 * var(--u));
+  color: var(--hs-c-ink);
+}
+.hs-hero-cta-wrap {
+  position: relative;
+  z-index: 3;
+  margin-top: calc(1.125 * var(--u));
+  display: flex;
+  justify-content: center;
+}
+.hs-hero-loop {
+  position: absolute;
+  z-index: 0;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+.hs-hero-loop--l {
+  left: -4.5vw;
+  top: 30%;
+  width: clamp(calc(10 * var(--u)), 19.5vw, calc(18.75 * var(--u)));
+}
+.hs-hero-loop--r {
+  right: -6.5vw;
+  top: 9%;
+  width: clamp(calc(10.625 * var(--u)), 21vw, calc(20.625 * var(--u)));
+}
+.hs-hero-loop path {
+  fill: none;
+  stroke: var(--hs-accent);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hs-hero-loop circle {
+  fill: var(--hs-accent);
+}
+.hs-hero-globe {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: calc(var(--hs-d) * -.70);
+  width: var(--hs-d);
+  height: var(--hs-d);
+  margin-left: calc(var(--hs-d) / -2);
+}
+.hs-hero-spin,
+.hs-hero-disc {
+  position: absolute;
+  inset: 0;
+}
+.hs-hero-disc svg {
+  width: 100%;
+  height: 100%;
+  animation: hs-hero-roll 90s linear infinite;
+}
+@keyframes hs-hero-roll {
+  to { transform: rotate(-360deg); }
+}
+.hs-hero-rider {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: calc(100% - 1.1%);
+  width: 15%;
+  margin-left: -7.5%;
+  transform-origin: 50% 100%;
+  animation: hs-hero-bob 620ms ease-in-out infinite alternate;
+}
+.hs-hero-rider svg {
+  width: 100%;
+  height: auto;
+}
+@keyframes hs-hero-bob {
+  from { transform: translateY(0) rotate(-.6deg); }
+  to { transform: translateY(calc(-.1562 * var(--u))) rotate(.8deg); }
+}
+.hs-hero-bit {
+  position: absolute;
+  z-index: 1;
+  width: var(--hs-s, calc(2.75 * var(--u)));
+  height: var(--hs-s, calc(2.75 * var(--u)));
+  animation: hs-hero-float var(--hs-t, 6s) ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.hs-hero-bit svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: rotate(var(--hs-a, 0deg));
+}
+@keyframes hs-hero-float {
+  from { transform: translateY(calc(-.3125 * var(--u))) rotate(-5deg); }
+  to { transform: translateY(calc(.375 * var(--u))) rotate(6deg); }
+}
+
+@media (max-width: 991px) {
+  .hs-hero {
+    padding-top: max(96px, calc(6.375 * var(--u)));
+  }
+  .hs-hero-title {
+    font-size: 20.5vw;
+  }
+  .hs-hero-pill:nth-of-type(3) {
+    left: -3% !important;
+    top: -20% !important;
+  }
+  .hs-hero-pill:nth-of-type(4) {
+    left: auto !important;
+    right: -5%;
+    top: 10% !important;
+  }
+  .hs-hero-pill:nth-of-type(5) {
+    left: 1% !important;
+    top: 102% !important;
+  }
+  .hs-hero-sub {
+    margin-top: calc(3.25 * var(--u));
+  }
+  .hs-hero-loop--l {
+    left: -11vw;
+    top: 46%;
+    bottom: auto;
+    width: 27vw;
+  }
+  .hs-hero-loop--r {
+    right: -11vw;
+    top: 30%;
+    width: 28vw;
+  }
+  .hs-hero-bit {
+    --hs-s: calc(1.875 * var(--u)) !important;
+  }
+}
+
+@media (max-width: 991px), (max-aspect-ratio: 1/1) {
+  .hs-hero {
+    --hs-d: 118vw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100svh;
+  }
+  .hs-hero-globe {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    flex: none;
+    margin: calc(var(--hs-d) * .20 + 8vw) 0 calc(var(--hs-d) * -.6);
+  }
+}
+
+@media (max-width: 767px) {
+  .hs-hero {
+    --hs-d: 140vw;
+  }
+}
+
+@media (max-width: 479px) {
+  .hs-hero {
+    --hs-d: 168vw;
+  }
+  .hs-hero-loop--l {
+    width: 32vw;
+    left: -13vw;
+    top: 32%;
+  }
+  .hs-hero-loop--r {
+    width: 34vw;
+    right: -13vw;
+  }
+}

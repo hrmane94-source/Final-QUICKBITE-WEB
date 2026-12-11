@@ -1,0 +1,32 @@
+.hs-ribbon {
+  position: relative;
+  z-index: 4;
+  margin-top: -6.4vw;
+  overflow: clip;
+  pointer-events: none;
+}
+.hs-ribbon-under {
+  fill: var(--hs-c-cream);
+}
+.hs-ribbon-svg {
+  display: block;
+  width: max(100%, calc(61.25 * var(--u)));
+  max-width: none;
+  height: auto;
+  margin-left: 50%;
+  transform: translateX(-50%);
+}
+.hs-ribbon-band {
+  fill: none;
+  stroke: var(--hs-c-tomato);
+  stroke-width: 118;
+}
+.hs-ribbon-text {
+  font-family: var(--hs-font-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  font-size: calc(4.125 * var(--u));
+  fill: var(--hs-c-cream);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}

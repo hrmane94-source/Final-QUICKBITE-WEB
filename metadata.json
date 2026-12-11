@@ -1,0 +1,8 @@
+{
+  "name": "Final QuickBite Campus Canteen",
+  "description": "Experience lightning-fast campus canteen pre-ordering with instant UPI digital tokens and stunning 3D animations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

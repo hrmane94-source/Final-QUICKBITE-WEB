@@ -1,0 +1,51 @@
+.hs-conveyor {
+  overflow: clip;
+  padding: 0 0 var(--hs-sec);
+  background: var(--hs-c-cream);
+}
+.hs-conv-track {
+  display: flex;
+  gap: calc(.875 * var(--u));
+  width: max-content;
+  padding: 0 var(--hs-m);
+  will-change: transform;
+}
+.hs-conv-tile {
+  position: relative;
+  flex: none;
+  width: clamp(calc(15 * var(--u)), 30vw, calc(27.5 * var(--u)));
+  aspect-ratio: 1;
+  border-radius: var(--hs-radius);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--hs-tile, var(--hs-c-yellow));
+  color: var(--hs-tile-ink, var(--hs-c-ink));
+}
+.hs-conv-art {
+  width: 78%;
+  height: 78%;
+  display: grid;
+  place-items: center;
+  will-change: transform;
+}
+.hs-conv-art svg {
+  width: 100%;
+  height: 100%;
+}
+.hs-conv-big {
+  font: 800 clamp(calc(3.75 * var(--u)), 8.6vw, calc(7.75 * var(--u)))/.84 var(--hs-font-display);
+  font-stretch: 75%;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 0 calc(.75 * var(--u));
+}
+.hs-conv-note {
+  position: absolute;
+  left: calc(1.125 * var(--u));
+  bottom: calc(1 * var(--u));
+  right: calc(1.125 * var(--u));
+  display: flex;
+  justify-content: space-between;
+  gap: calc(.75 * var(--u));
+}

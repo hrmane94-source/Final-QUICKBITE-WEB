@@ -1,0 +1,121 @@
+.hs-foot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: calc(6 * var(--u)) var(--hs-m) 0;
+  overflow: clip;
+  font-size: var(--hs-fs-body);
+}
+.hs-foot-loops {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.hs-foot-loops path {
+  fill: none;
+  stroke: var(--hs-c-cream);
+  stroke-width: 26;
+  stroke-linecap: round;
+  opacity: .1;
+}
+.hs-foot-top {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, .5fr));
+  gap: var(--hs-m);
+}
+.hs-foot-say {
+  font-size: clamp(calc(2.125 * var(--u)), 4.2vw, calc(3.875 * var(--u)));
+  max-width: 9.5em;
+}
+.hs-foot-top .hs-cta {
+  margin-top: calc(1.375 * var(--u));
+}
+.hs-foot-mail {
+  margin-top: clamp(calc(1.75 * var(--u)), 4vw, calc(3 * var(--u)));
+  display: grid;
+  gap: calc(.375 * var(--u));
+  justify-items: start;
+}
+.hs-foot-mail span:first-child,
+.hs-foot-col h3 {
+  opacity: .62;
+}
+.hs-foot-col {
+  display: grid;
+  gap: calc(.75 * var(--u));
+  align-content: start;
+}
+.hs-foot-col ul {
+  display: grid;
+  gap: calc(.375 * var(--u));
+}
+.hs-foot-col li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 calc(.625 * var(--u));
+}
+.hs-foot-col li span {
+  white-space: nowrap;
+}
+.hs-foot-col li span:nth-child(2) {
+  opacity: .62;
+  white-space: nowrap;
+}
+.hs-foot-btm {
+  position: relative;
+  margin-top: auto;
+  padding-top: clamp(calc(2.5 * var(--u)), 6vw, calc(5 * var(--u)));
+}
+.hs-foot-legal {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(1 * var(--u));
+  flex-wrap: wrap;
+}
+.hs-foot-brand {
+  display: flex;
+  justify-content: center;
+  margin-top: calc(.5 * var(--u));
+  font: 800 22vw/.74 var(--hs-font-display);
+  font-stretch: 75%;
+  color: var(--hs-c-cream);
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+.hs-foot-letter {
+  display: inline-block;
+}
+.hs-foot-say-mask {
+  display: block;
+  overflow: clip;
+  padding-bottom: .08em;
+  margin-bottom: -.08em;
+}
+.hs-foot-say-mask > span {
+  display: block;
+}
+.hs-foot-letter--gap {
+  width: .2em;
+}
+@media (max-width: 991px) {
+  .hs-foot {
+    min-height: 0;
+    padding-top: calc(5.25 * var(--u));
+  }
+  .hs-foot-top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: calc(2 * var(--u)) var(--hs-m);
+  }
+  .hs-foot-top > div:first-child {
+    grid-column: 1 / -1;
+  }
+}

@@ -1,0 +1,185 @@
+.hs-menu {
+  padding-bottom: var(--hs-sec);
+}
+.hs-menu-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(.375 * var(--u));
+  margin-top: clamp(calc(1.25 * var(--u)), 2.6vw, calc(2.125 * var(--u)));
+  padding: 0 var(--hs-m);
+}
+.hs-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(calc(2.25 * var(--u)), 4.4vw, calc(4 * var(--u))) calc(1.25 * var(--u));
+  padding: 0 var(--hs-m);
+  margin-top: clamp(calc(2.25 * var(--u)), 5vw, calc(4.5 * var(--u)));
+}
+.hs-menu-card[hidden] {
+  display: none;
+}
+.hs-menu-tile {
+  position: relative;
+  aspect-ratio: 1 / 1.18;
+  border-radius: var(--hs-radius);
+  background: var(--hs-tile, var(--hs-c-yellow));
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  will-change: clip-path, transform;
+}
+.hs-menu-pie {
+  width: 78%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  transition: transform 700ms var(--hs-ease-out);
+  will-change: transform;
+}
+.hs-menu-pie svg {
+  width: 100%;
+  height: 100%;
+}
+.hs-menu-tags {
+  position: absolute;
+  left: calc(.875 * var(--u));
+  top: calc(.875 * var(--u));
+  display: flex;
+  gap: calc(.3125 * var(--u));
+}
+.hs-menu-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(.375 * var(--u));
+  height: calc(1.5 * var(--u));
+  padding: 0 calc(.625 * var(--u));
+  border-radius: calc(62.4375 * var(--u));
+  background: var(--hs-c-paper);
+  color: var(--hs-c-ink);
+  font: 500 max(11px, calc(.75 * var(--u)))/1 var(--hs-font-text);
+}
+.hs-menu-tag::before {
+  content: '';
+  width: calc(.375 * var(--u));
+  height: calc(.375 * var(--u));
+  border-radius: 50%;
+  background: var(--hs-dot, var(--hs-c-ink));
+}
+.hs-menu-tag[data-tag="Spicy"] {
+  --hs-dot: var(--hs-c-tomato);
+}
+.hs-menu-tag[data-tag="Meals"],
+.hs-menu-tag[data-tag="Snacks"] {
+  --hs-dot: var(--hs-c-basil);
+}
+.hs-menu-row {
+  display: flex;
+  align-items: center;
+  gap: calc(.75 * var(--u));
+  margin-top: calc(.875 * var(--u));
+}
+.hs-menu-price {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(2.875 * var(--u));
+  height: calc(2.875 * var(--u));
+  border-radius: 50%;
+  background: var(--hs-c-ink);
+  color: var(--hs-c-cream);
+  font: 500 max(12px, calc(.875 * var(--u)))/1 var(--hs-font-text);
+}
+.hs-menu-info {
+  min-width: 0;
+  flex: 1;
+}
+.hs-menu-desc {
+  margin-top: calc(.3125 * var(--u));
+  color: var(--hs-accent);
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hs-menu-add {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(2.375 * var(--u));
+  height: calc(2.375 * var(--u));
+  border-radius: 50%;
+  background: var(--hs-c-tomato);
+  color: var(--hs-c-cream);
+  transition: transform 300ms var(--hs-ease-back), background-color 200ms ease;
+}
+.hs-menu-add svg {
+  width: calc(.875 * var(--u));
+  height: calc(.875 * var(--u));
+  transition: transform 300ms var(--hs-ease-back);
+}
+.hs-menu-add:active {
+  transform: scale(.9);
+}
+.hs-menu-end {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: clamp(calc(1.375 * var(--u)), 3vw, calc(2.25 * var(--u)));
+  margin-top: var(--hs-sec);
+  padding: 0 var(--hs-m);
+  text-align: center;
+}
+.hs-menu-end-title {
+  position: relative;
+  width: max-content;
+  max-width: 100%;
+  font-size: clamp(calc(2.375 * var(--u)), 5.6vw, calc(5.125 * var(--u)));
+  color: var(--hs-accent);
+}
+.hs-menu-end .hs-tag {
+  position: absolute;
+}
+.hs-menu-end .hs-tag:nth-of-type(1) {
+  left: -7%;
+  top: 2%;
+  --hs-r: -7deg;
+}
+.hs-menu-end .hs-tag:nth-of-type(2) {
+  right: -17%;
+  bottom: -3%;
+  --hs-r: 5deg;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hs-menu-card:hover .hs-menu-pie {
+    transform: rotate(14deg) scale(1.05);
+  }
+  .hs-menu-add:hover {
+    transform: scale(1.12) rotate(90deg);
+  }
+}
+@media (max-width: 991px) {
+  .hs-menu-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(2 * var(--u)) calc(.75 * var(--u));
+  }
+  .hs-menu-end .hs-tag:nth-of-type(1) {
+    left: 0;
+    top: calc(-2.5 * var(--u));
+  }
+  .hs-menu-end .hs-tag:nth-of-type(2) {
+    right: 0;
+    bottom: calc(-2.5 * var(--u));
+  }
+  .hs-menu-end {
+    gap: calc(3.625 * var(--u));
+  }
+}
+@media (max-width: 479px) {
+  .hs-menu-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hs-menu-tile {
+    aspect-ratio: 1 / 1;
+  }
+}

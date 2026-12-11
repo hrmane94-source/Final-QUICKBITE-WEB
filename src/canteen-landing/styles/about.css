@@ -1,0 +1,94 @@
+.hs-about {
+  padding: var(--hs-sec) var(--hs-m);
+}
+.hs-about-pin {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: clamp(calc(1.75 * var(--u)), 5vh, calc(3.5 * var(--u)));
+  text-align: center;
+}
+.hs-about.hs-is-live {
+  height: 300vh;
+  padding: 0 var(--hs-m);
+}
+.hs-about.hs-is-live .hs-about-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+}
+.hs-about-wrap {
+  position: relative;
+  max-width: min(calc(83.75 * var(--u)), 100%);
+}
+.hs-about-text {
+  font-size: clamp(calc(1.875 * var(--u)), 5.3vw, calc(5.25 * var(--u)));
+  line-height: .98;
+}
+@media (max-width: 991px) {
+  .hs-about-text {
+    font-size: calc(3.375 * var(--u));
+  }
+}
+@media (max-width: 767px) {
+  .hs-about-text {
+    font-size: calc(2.75 * var(--u));
+  }
+}
+@media (max-width: 479px) {
+  .hs-about-text {
+    font-size: calc(2.25 * var(--u));
+  }
+}
+.hs-about.hs-is-live .hs-about-text i {
+  color: color-mix(in srgb, var(--hs-accent) 38%, var(--hs-bg));
+}
+.hs-about-text i {
+  font-style: normal;
+}
+.hs-about-text span {
+  display: inline-block;
+}
+.hs-about-fact {
+  position: absolute;
+  z-index: 2;
+  transition: transform 420ms var(--hs-ease-back), opacity 200ms ease;
+}
+.hs-about-fact .hs-tag {
+  font-size: clamp(calc(.8125 * var(--u)), 1.2vw, calc(1.0625 * var(--u)));
+  padding: calc(.6875 * var(--u)) calc(1.25 * var(--u)) calc(.75 * var(--u));
+}
+.hs-about.hs-is-live .hs-about-fact:not(.hs-is-in) {
+  opacity: 0;
+  transform: scale(.6) rotate(-10deg);
+}
+.hs-about-fact:nth-of-type(1) {
+  right: 2%;
+  top: calc(-2.875 * var(--u));
+}
+.hs-about-fact:nth-of-type(2) {
+  left: 4%;
+  bottom: calc(-3.375 * var(--u));
+}
+.hs-about-fact:nth-of-type(3) {
+  right: 9%;
+  bottom: calc(-4.125 * var(--u));
+}
+@media (max-width: 991px) {
+  .hs-about.hs-is-live {
+    height: 260vh;
+  }
+  .hs-about-fact:nth-of-type(1) {
+    right: 0;
+    top: calc(-2.75 * var(--u));
+  }
+  .hs-about-fact:nth-of-type(2) {
+    left: 0;
+    bottom: calc(-3 * var(--u));
+  }
+  .hs-about-fact:nth-of-type(3) {
+    right: 0;
+    bottom: calc(-5.75 * var(--u));
+  }
+}

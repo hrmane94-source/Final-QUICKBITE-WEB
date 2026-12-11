@@ -1,0 +1,2102 @@
+# Hot Slice — build prompt
+<!--⁠‌​‌‌‌‌‌​​‌‌​‌​‌​‌‌‌‌​‌‌​​‌‌‌​​​‌​​​‌‌​​​​​​​‌​​‌⁠ uberdesigner prompt format v1 · hot-slice · v1.0.0 -->
+
+## Goal
+You're building the website of **Hot Slice**, an invented wood-fired pizzeria that delivers "hot in 25 minutes, or
+it's on us". It is one playful scroll on cream paper (`#FFF4DA`) with tomato red (`#E8371E`), yellow (`#FFC93C`),
+basil green (`#1E8E4E`) and near-black ink (`#23120B`), huge condensed **Bricolage Grotesque** (weight 800, width
+75 %, upper case) for headlines and **Geist** for text, flat illustrated pizzas and a courier on a red scooter.
+Blocks, top to bottom:
+
+- **Header (fixed):** two nav pills (a tomato scribble fills them on hover), the "HOT SLICE" logo in the centre (it
+  gets a paper pill once you scroll), the hours and an "Order now" pill whose red dot grows to fill it on hover.
+- **Hero:** "Hot in / 25 minutes" (up to 200 px, tomato) with three ink stickers, two hand-poured sauce drizzles at
+  the sides that draw themselves (an SVG filter roughens them), eight floating toppings, and a giant pizza rising
+  from the bottom edge like a planet with the courier riding on top (bobbing). The pizza turns once in 90 s, and the
+  scroll turns it further; the stickers lean away from the pointer and the toppings drift with it.
+- **Ribbon:** a tomato band (118 px stroke) rises across the page along a curve, the slogans running along it at
+  70 px/s, faster while you scroll.
+- **About (300 vh, sticky):** "About the kitchen" and a big paragraph (up to 84 px) that inks in letter by letter as you scroll
+  (a tomato front fading to ink behind it); three tomato fact stickers pop in at 26 / 50 / 74 %.
+- **Conveyor:** eight square tiles (pizzas, the courier, "450°", "48h", "25′") slide from right to left across the
+  screen with the scroll while the pizzas turn.
+- **Menu:** "Fresh out the oven", six filter pills, six pies in a 3-column grid whose tiles open up from a small
+  rounded window as they arrive; a filter rebuilds the grid and the cards slide to their new seats (FLIP); "+" adds a
+  pie to the box (turns green). Then "Can't pick? Go half and half." with two stickers and an Order pill.
+- **How it works:** one fat red line (15 px) is drawn by the scroll down through four steps staggered left and right
+  (Pick a pie, Bake it hot, Ride it over, Ring the bell, each with a little illustration); a top-down courier rides
+  its tip and turns with the line, each step wakes with its speech bubble, and a sticky clock pill counts 25:00 down
+  to the "Ding dong" sticker.
+- **Reviews:** a tomato panel with three counting stats and a stack of five tilted paper cards. Click the upper half
+  and the top card flies up and goes to the back; the lower half brings the last one back from below; the cursor
+  turns into an ink arrow that shows which way. Arrows and the arrow keys work too.
+- **FAQ:** "Fair questions" with a pizza-box drawing; six questions as chat bubbles, one open at a time, the answer
+  sliding in as a reply bubble and the drawing's arrow poking the box.
+- **Order (yellow panel):** "Ring ring." with two stickers, an order ticket that lists the box (− / + per pie, free
+  delivery, total), address and phone fields with friendly errors, "Send it over", and a red door that swings open
+  (3D, 74°) while you are on the button, showing "Pizza!" inside; click the door to keep it open. Sending shows a
+  confirmation ("Order's in. 25:00 on the clock.") and "Start another order"; nothing is sent anywhere.
+- **Footer (tomato, a full screen):** "Okay, that's enough pizza talk." rising line by line, contacts and columns,
+  and a full-width "HOT SLICE" wordmark that stretches with the scroll (from 15 % height) and settles with a spring.
+  A floating "Your box" pill shows once something is in the box.
+
+Lenis smooth scroll on desktop; tablets and phones get their own layouts and keep native scrolling. Reduced motion is
+respected. The code below is complete and must be used **verbatim**: the layout, the scroll timings and the
+delivery line are tuned together. Your work is the project setup, putting every file in place, downloading the fonts
+and images, and checking the result against "Done when". Keep the copy and names as given.
+
+## Stack and setup
+- Vite 8 + React 19 + TypeScript (strict), **gsap** (with ScrollTrigger) and **lenis** from npm. Built with react /
+  react-dom 19.3.1, gsap 3.15.1, lenis 1.3.30, vite 8.4.0, @vitejs/plugin-react 6.3.0, typescript 7.0.2 and oxlint
+  1.93.0; newer patch versions are fine.
+- Create and run:
+  ```bash
+  npm create vite@latest hot-slice -- --template react-ts   # add --no-interactive, or answer No if it asks to install and start now
+  cd hot-slice
+  npm install
+  npm install gsap@3.15.1 lenis@1.3.30
+  ```
+  Start `npm run dev` only once every file below is in place.
+- Delete the scaffold's `src/App.css`, `src/index.css`, `src/assets/` and everything in `public/` (`favicon.svg`,
+  `icons.svg` or `vite.svg`, whichever it made: remove them by name, e.g. `rm public/favicon.svg public/icons.svg`; its `README.md`, `.gitignore` and an unused `@types/node` can stay).
+  Replace `index.html`, `vite.config.ts`, `tsconfig.json` (one file: delete `tsconfig.app.json` and
+  `tsconfig.node.json` if the scaffold made them), `src/main.tsx` and `src/App.tsx` with the versions below, and add
+  every other file.
+- `package.json` scripts: keep `dev` and `preview`; set `"build": "tsc --noEmit && vite build"` and
+  `"lint": "oxlint"` (`npm pkg set scripts.build="tsc --noEmit && vite build" scripts.lint=oxlint`). Newer scaffolds
+  already ship oxlint and an `.oxlintrc.json`: replace that file with the one below. A scaffold that uses ESLint
+  needs `oxlint` added as a dev dependency and ESLint and its config removed.
+- Download the fonts (Bricolage Grotesque: one variable file per script with the optical size, width and weight
+  axes; Geist: one variable file per script), their licences and the ten illustrations (exact bytes, same names):
+  ```bash
+  mkdir -p public/fonts public/img
+  for f in \
+    fonts/OFL-BricolageGrotesque.txt \
+    fonts/OFL-Geist.txt \
+    fonts/bricolage-grotesque-latin-ext.woff2 \
+    fonts/bricolage-grotesque-latin.woff2 \
+    fonts/geist-cyrillic.woff2 \
+    fonts/geist-latin-ext.woff2 \
+    fonts/geist-latin.woff2 \
+    img/courier.webp \
+    img/door-frame.webp \
+    img/door-leaf.webp \
+    img/pizza-cheese.webp \
+    img/pizza-diavola.webp \
+    img/pizza-funghi.webp \
+    img/pizza-garden.webp \
+    img/pizza-hero.webp \
+    img/pizza-margherita.webp \
+    img/pizza-pepperoni.webp; do
+    curl -fLo "public/$f" "https://assets.uberdesigner.ai/hot-slice/$(basename "$f")"
+  done
+  ```
+- Folder layout:
+  ```
+  public/fonts/OFL-BricolageGrotesque.txt
+  public/fonts/OFL-Geist.txt
+  public/fonts/bricolage-grotesque-latin-ext.woff2
+  public/fonts/bricolage-grotesque-latin.woff2
+  public/fonts/geist-cyrillic.woff2
+  public/fonts/geist-latin-ext.woff2
+  public/fonts/geist-latin.woff2
+  public/img/courier.webp
+  public/img/door-frame.webp
+  public/img/door-leaf.webp
+  public/img/pizza-cheese.webp
+  public/img/pizza-diavola.webp
+  public/img/pizza-funghi.webp
+  public/img/pizza-garden.webp
+  public/img/pizza-hero.webp
+  public/img/pizza-margherita.webp
+  public/img/pizza-pepperoni.webp
+  index.html                         title, description, favicon, font preloads, #root
+  vite.config.ts                     React plugin, base './', port 5613
+  tsconfig.json                      strict
+  .oxlintrc.json                     lint rules
+  src/vite-env.d.ts                  vite types
+  src/main.tsx                       stylesheets in order, mount (no StrictMode)
+  src/App.tsx                        the blocks; starts the motion once
+  src/content.ts                     every word and the content of each block
+  src/util.ts                        style vars, clock text, ribbon words
+  src/cart.ts                        the cart store
+  src/components/Icons.tsx           every drawing
+  src/components/Ui.tsx              cta, chips, lines, section head
+  src/components/Header.tsx
+  src/components/Hero.tsx
+  src/components/Ribbon.tsx
+  src/components/About.tsx
+  src/components/Conveyor.tsx
+  src/components/Menu.tsx
+  src/components/Delivery.tsx
+  src/components/Reviews.tsx
+  src/components/Faq.tsx
+  src/components/Order.tsx
+  src/components/Footer.tsx
+  src/components/Cart.tsx
+  src/motion/env.ts                  gsap setup, media queries, helpers
+  src/motion/boot.ts                 starts everything, Lenis, link glide, re-measure
+  src/motion/header.ts
+  src/motion/hero.ts
+  src/motion/ribbon.ts
+  src/motion/about.ts
+  src/motion/conveyor.ts
+  src/motion/menu.ts
+  src/motion/delivery.ts
+  src/motion/reviews.ts
+  src/motion/order.ts
+  src/motion/footer.ts
+  src/styles/fonts.css
+  src/styles/base.css
+  src/styles/header.css
+  src/styles/hero.css
+  src/styles/ribbon.css
+  src/styles/about.css
+  src/styles/conveyor.css
+  src/styles/menu.css
+  src/styles/delivery.css
+  src/styles/reviews.css
+  src/styles/faq.css
+  src/styles/order.css
+  src/styles/footer.css
+  src/styles/cart.css
+  ```
+
+## Look
+- Palette (`src/styles/base.css`): cream `#FFF4DA` (the page), paper `#FFFBF0` (cards, pills), sand `#F6E7C3`,
+  yellow `#FFC93C`, ink `#23120B`, tomato `#E8371E`, basil `#1E8E4E`. Blocks use the roles `--bg --ink --accent
+  --accent-2 --surface --muted --on-accent`; `data-theme="tomato"` (reviews panel, footer) and `"yellow"` (order
+  panel) remap them.
+- Type: Bricolage Grotesque 800 at `font-stretch: 75%`, upper case, for `.h-hero` (up to 200 px, line height .8),
+  `.h-sec` (up to 104 px), `.h-step` (up to 70 px) and `.h-name` (25 px); `.h-say` is Bricolage 700 at 94 % width
+  (up to 58 px, −2.5 % tracking). Geist 400–600 for everything else (`.t-lead` 21 px, body 16 px, `.t-cap` 14 px,
+  `.t-micro` 12.5 px, `.label` 18 px upper case).
+- **Scaling:** every size is in rem and 1 rem is 16 px at the width each tier was designed for (desktop 1440, tablet
+  834, large phone 550, phone 390); inside a tier the root font size follows the window (`--size-font`).
+- UI: pills everywhere (999 rem radius). `.cta` is an ink pill with a tomato dot holding a little arrow; `.chip` a
+  paper pill; `.tag` an ink sticker turned by `--r`. Cards and panels have a 16 px radius; the page margin is 20 px.
+
+## Motion (all of it is in the code; for orientation)
+- **Hero entrance:** lines rise 22 % with a fade (0.9 s, expo out, 0.08 apart), the pizza rises 16 % (1.2 s), the
+  stickers pop at 0.45 / 0.56 / 0.7 s (back out), the drizzles draw over 1.5 s from 0.2 s and their drops pop from
+  1.6 s. Scrolling through the hero turns the pizza −50° more and lifts the title 18 %.
+- **About:** the ink front runs over 6–86 % of the section's scroll with a 9-letter fade tail.
+- **Conveyor:** scrubbed with 0.6 s smoothing from 12 % of the window right to the track's end at 88 %; pizzas turn
+  from −30° to ±30° + 20°.
+- **Menu:** each tile's clip opens from `inset(26% 24%)` and −3° / 3° to full between the card's top at 98 % and
+  58 % of the window. Filter: survivors slide 0.6 s (power3 out), new ones fade in 0.35 s.
+- **Delivery:** the line is drawn to the first point that reaches 62 % of the window, eased (rate 5.5 / s); the
+  courier's heading eases at 16 / s. The clock runs from the first stop to the end.
+- **Reviews:** out 0.38 s up 140 % (in-out), back 0.38 s; one click made mid-flight is queued. Stats count up 1.4 s.
+- **Footer:** the wordmark's `scaleY` follows the scroll (0.15 → up to 1.4 with a pull from the scroll speed), then
+  `elastic.out(1.2, 0.35)` to 1 over 1.4 s once 90 % is reached.
+- **Smooth scroll:** Lenis `lerp: 0.1` on the GSAP ticker, only with a mouse on screens wider than 991 px.
+
+## The code
+Every file, verbatim. Put each at the path in its heading.
+
+### `index.html`
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HOT SLICE — Hot in 25 minutes, or it's on us</title>
+    <meta name="description" content="Wood-fired pizza, whole or by the slice, at your door in 25 minutes. Or it's on us." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23E8371E'/%3E%3Cpath d='M12 20c13-8 27-8 40 0L32 54z' fill='%23FFC93C' stroke='%2323120B' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='27' cy='27' r='4' fill='%23E8371E'/%3E%3Ccircle cx='37' cy='31' r='4' fill='%23E8371E'/%3E%3Ccircle cx='31' cy='39' r='3.5' fill='%23E8371E'/%3E%3C/svg%3E" />
+    <link rel="preload" href="./fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+```
+
+### `vite.config.ts`
+```ts
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+
+export default defineConfig({
+  base: "./",
+  plugins: [react()],
+  server: { port: 5613, strictPort: true },
+  preview: { port: 5613, strictPort: true },
+});
+```
+
+### `tsconfig.json`
+```json
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["src", "vite.config.ts"]
+}
+```
+
+### `.oxlintrc.json`
+```json
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "oxc"],
+  "ignorePatterns": ["dist/**", "node_modules/**"],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/only-export-components": ["warn", { "allowConstantExport": true }]
+  }
+}
+```
+
+### `src/vite-env.d.ts`
+```ts
+/// <reference types="vite/client" />
+```
+
+### `src/main.tsx`
+```tsx
+import { createRoot } from 'react-dom/client';
+import App from './App';
+import './styles/fonts.css';
+import './styles/base.css';
+import './styles/header.css';
+import './styles/hero.css';
+import './styles/ribbon.css';
+import './styles/about.css';
+import './styles/conveyor.css';
+import './styles/menu.css';
+import './styles/delivery.css';
+import './styles/reviews.css';
+import './styles/faq.css';
+import './styles/order.css';
+import './styles/footer.css';
+import './styles/cart.css';
+
+// No StrictMode: the motion attaches to the rendered page once, as the original script did.
+createRoot(document.getElementById('root')!).render(<App />);
+```
+
+### `src/App.tsx`
+```tsx
+import { useEffect } from 'react';
+import Header from './components/Header';
+import Hero from './components/Hero';
+import Ribbon from './components/Ribbon';
+import About from './components/About';
+import Conveyor from './components/Conveyor';
+import Menu from './components/Menu';
+import Delivery from './components/Delivery';
+import Reviews from './components/Reviews';
+import Faq from './components/Faq';
+import Order from './components/Order';
+import Footer from './components/Footer';
+import Cart from './components/Cart';
+import { boot } from './motion/boot';
+
+/* The page, top to bottom. Blocks are <section data-block>, transitions <div data-transition>. The markup is React;
+   the motion (GSAP, ScrollTrigger, Lenis) attaches once to the rendered page, see src/motion/boot.ts. */
+export default function App() {
+  useEffect(() => boot(), []);
+  return (
+    <>
+      <Header />
+      <main className="page" id="top">
+        <Hero />
+        <Ribbon />
+        <About />
+        <Conveyor />
+        <Menu />
+        <Delivery />
+        <Reviews />
+        <Faq />
+        <Order />
+      </main>
+      <Footer />
+      <Cart />
+    </>
+  );
+}
+```
+
+### `src/content.ts`
+```ts
+/* Every word on the page, and the content each block is built from. Edit here; the markup follows.
+   Lines given as arrays are set on separate lines (a <br> between them). */
+
+export type Link = [text: string, href: string];
+export type BitKind = 'basil' | 'pep' | 'olive' | 'chili';
+export type StepIcon = 'slice' | 'flame' | 'helmet' | 'bell';
+
+export type MenuItem = { name: string; desc: string; price: number; tags: string[]; tile: string; image: string };
+export type Review = { stars: number; title: string; text: string; pie: string; name: string; where: string; face: string };
+
+export const DATA = {
+  header: {
+    brand: 'Hot Slice',
+    nav: [['Menu', '#menu'], ['How it works', '#delivery']] as Link[],
+    hours: ['Every day', '11am – 2am'],
+    cta: ['Order now', '#order'] as Link
+  },
+  hero: {
+    title: ['Hot in', '25 minutes'],
+    pills: [
+      { text: 'Free delivery', x: '-7%', y: '30%', r: -9 },
+      { text: 'Or it’s on us', x: '74%', y: '-2%', r: 4 },
+      { text: 'Open till 2am', x: '78%', y: '79%', r: -6 }
+    ],
+    pizza: 'img/pizza-hero.webp',
+    rider: 'img/courier.webp',
+    /* loose toppings: kind, position, size in design px, base angle, float period in seconds */
+    bits: [
+      { k: 'basil', x: '21%', y: '60%', s: 54, a: -24, t: 7 }, { k: 'pep', x: '24%', y: '76%', s: 46, a: 0, t: 5.5 },
+      { k: 'olive', x: '9%', y: '82%', s: 30, a: 0, t: 6.5 }, { k: 'chili', x: '80%', y: '60%', s: 60, a: 18, t: 6 },
+      { k: 'basil', x: '88%', y: '79%', s: 40, a: 140, t: 7.5 }, { k: 'pep', x: '73%', y: '80%', s: 34, a: 0, t: 5 },
+      { k: 'olive', x: '30%', y: '50%', s: 24, a: 0, t: 8 }, { k: 'pep', x: '68%', y: '46%', s: 26, a: 0, t: 6.8 }
+    ] as { k: BitKind; x: string; y: string; s: number; a: number; t: number }[]
+  },
+  ribbon: ['Hot in 25 minutes', 'Or it’s on us', 'Wood-fired since 2016', 'Slices from $4'],
+  about: {
+    label: 'About the kitchen',
+    text: 'We’re a small pizzeria on Fulton Street with one wood-fired oven and a serious clock habit. The dough rests for 48 hours, a pie bakes in 90 seconds, and then somebody on a scooter gets it to your door while it’s still too hot to eat.',
+    facts: [{ text: '48h dough', r: 5 }, { text: 'Wood-fired at 450°', r: -6 }, { text: '12 000 slices a month', r: 4 }]
+  },
+  conveyor: [
+    { tile: 'var(--c-tomato)', image: 'img/pizza-margherita.webp', alt: 'Margherita pizza' },
+    { tile: 'var(--c-ink)', ink: 'var(--c-yellow)', big: '450°', note: ['Oak and beech', 'One oven'] },
+    { tile: 'var(--c-yellow)', image: 'img/courier.webp', art: true, alt: 'Courier on a red scooter' },
+    { tile: 'var(--c-basil)', image: 'img/pizza-garden.webp', alt: 'Vegetable pizza' },
+    { tile: 'var(--c-paper)', ink: 'var(--c-tomato)', big: '48h', note: ['Slow dough', 'Every day'] },
+    { tile: 'var(--c-yellow)', image: 'img/pizza-diavola.webp', alt: 'Spicy salami pizza' },
+    { tile: 'var(--c-tomato)', ink: 'var(--c-cream)', big: '25′', note: ['Door to door', 'Or it’s free'] },
+    { tile: 'var(--c-sand)', image: 'img/pizza-funghi.webp', alt: 'Mushroom pizza' }
+  ] as { tile: string; ink?: string; image?: string; alt?: string; art?: boolean; big?: string; note?: [string, string] }[],
+  menu: {
+    label: 'Today’s menu',
+    title: ['Fresh out', 'the oven'],
+    filters: ['All', 'Classic', 'Spicy', 'Veggie', 'Meat', 'New'],
+    items: [
+      { name: 'The Marg', desc: 'Tomato · Fior di latte · Basil', price: 14, tags: ['Classic', 'Veggie'], tile: 'var(--c-yellow)', image: 'img/pizza-margherita.webp' },
+      { name: 'Double Pep', desc: 'Pepperoni twice · Mozzarella', price: 17, tags: ['Classic', 'Meat'], tile: 'var(--c-tomato)', image: 'img/pizza-pepperoni.webp' },
+      { name: 'Hot Head', desc: 'Spicy salami · Chili · Olives', price: 18, tags: ['Spicy', 'Meat'], tile: 'var(--c-ink)', image: 'img/pizza-diavola.webp' },
+      { name: 'Garden Party', desc: 'Peppers · Cherry tomato · Olives', price: 16, tags: ['Veggie'], tile: 'var(--c-basil)', image: 'img/pizza-garden.webp' },
+      { name: 'Honey Bianca', desc: 'Four cheeses · Hot honey', price: 17, tags: ['Spicy', 'New'], tile: 'var(--c-sand)', image: 'img/pizza-cheese.webp' },
+      { name: 'Fun Guy', desc: 'Mushrooms · Garlic cream · Thyme', price: 16, tags: ['Veggie', 'New'], tile: 'var(--c-yellow)', image: 'img/pizza-funghi.webp' }
+    ] as MenuItem[],
+    end: { title: ['Can’t pick?', 'Go half and half.'], pills: ['Any two pies', 'Same price'], cta: ['Order now', '#order'] as Link }
+  },
+  delivery: {
+    label: 'How it works',
+    title: ['Order to doorbell', 'in four moves'],
+    minutes: 25,
+    /* x: where the name sits on desktop; pad: its inset on phones (odd steps from the right) */
+    steps: [
+      { a: 'Pick', b: 'a pie', icon: 'slice', text: 'Choose a whole pie or a couple of slices. Takes about a minute.', status: 'Order’s in', x: '52%', pad: '7%' },
+      { a: 'Bake', b: 'it hot', icon: 'flame', text: 'Into a 450° wood-fired oven and out again in 90 seconds.', status: 'In the oven', x: '13%', pad: '3%' },
+      { a: 'Ride', b: 'it over', icon: 'helmet', text: 'Boxed, strapped on and out the door on a scooter.', status: 'On the road', x: '42%', pad: '14%' },
+      { a: 'Ring', b: 'the bell', icon: 'bell', text: 'Hot pizza at your door. Cash or card, your call.', status: 'At your door', x: '18%', pad: '9%' }
+    ] as { a: string; b: string; icon: StepIcon; text: string; status: string; x: string; pad: string }[],
+    end: 'Ding dong'
+  },
+  reviews: {
+    label: 'Reviews',
+    title: ['Said with their', 'mouths full'],
+    stats: [
+      { value: 4.9, decimals: 1, suffix: '', label: 'rating' },
+      { value: 25, decimals: 0, suffix: ' min', label: 'on average' },
+      { value: 96, decimals: 0, suffix: '%', label: 'on time' }
+    ],
+    items: [
+      { stars: 5, title: 'I timed it, because I wanted the free pizza. No luck.', text: 'Ordered at 11:52, doorbell at 12:14. The box was too hot to hold and the crust was still crackling. I’ll try to catch them out again next week.', pie: 'The Marg', name: 'Maya R.', where: 'Riverside', face: 'var(--c-yellow)' },
+      { stars: 5, title: 'The Hot Head made me cry a little.', text: 'Proper heat, not the polite kind. Ordered it again the next day and added hot honey, which was either brave or stupid. Still thinking about it.', pie: 'Hot Head', name: 'Dev K.', where: 'Downtown', face: 'var(--c-basil)' },
+      { stars: 5, title: 'Finally a delivery pizza that isn’t a wet napkin.', text: 'Leopard char on the crust, sauce that tastes like tomato, and it arrives crisp. I have no idea how they keep it that way on a scooter.', pie: 'Double Pep', name: 'Tomás L.', where: 'Old Mill', face: 'var(--c-sand)' },
+      { stars: 5, title: 'One slice at 1am after a shift. Bless.', text: 'They remembered the extra basil from last time without me asking. The courier even waited while I found the right door code.', pie: 'The Marg, one slice', name: 'Priya S.', where: 'University', face: 'var(--c-yellow)' },
+      { stars: 4, title: 'At the door before I found my wallet.', text: 'Four stars, because now I have no excuse to cook. Six pizzas for a birthday of nine people took them nineteen minutes.', pie: 'Six pies, one birthday', name: 'Jonas W.', where: 'North Park', face: 'var(--c-basil)' }
+    ] as Review[]
+  },
+  faq: {
+    label: 'Frequently asked',
+    title: ['Fair', 'questions'],
+    items: [
+      { q: 'What if it takes longer than 25 minutes?', a: 'Then it’s free. The clock starts when you pay and stops when we ring your bell.' },
+      { q: 'Where do you deliver?', a: 'Downtown, Riverside, Old Mill, North Park and University. If you can see the river, we can probably reach you.' },
+      { q: 'Can I order just one slice?', a: 'Yes. Slices start at $4 and the delivery minimum is $12. One slice at the counter counts as lunch.' },
+      { q: 'How late are you open?', a: 'Every day from 11am to 2am. The last delivery order goes in at 1:30am.' },
+      { q: 'Do you have vegan or gluten-free pizza?', a: 'Vegan cheese on any pie for $2. Gluten-free base for $3, baked in the same oven, so it isn’t safe for celiacs.' },
+      { q: 'Can I pay the courier in cash?', a: 'Cash or card at the door, whichever you find first. Couriers carry change for a twenty.' }
+    ]
+  },
+  order: {
+    title: 'Ring ring.',
+    pills: ['25 min or it’s free', 'Cash or card'],
+    lead: 'Dinner is 25 minutes away. Tell us where the door is.',
+    ticket: 'Order ticket',
+    number: '№ 0025',
+    submit: 'Send it over',
+    note: 'Free delivery, $12 minimum.',
+    doorSays: 'Pizza!'
+  },
+  footer: {
+    say: ['Okay, that’s', 'enough pizza talk.'],
+    cta: ['Order now', '#order'] as Link,
+    contact: ['Call the kitchen', '(555) 025-0025', 'tel:+15550250025'],
+    cols: [
+      { title: 'Menu', links: [['Today’s menu', '#menu'], ['How it works', '#delivery'], ['Reviews', '#reviews'], ['Questions', '#faq']] as Link[] },
+      { title: 'Hours', rows: [['Every day', '11am – 2am'], ['Last order', '1:30am']] },
+      { title: 'Find us', rows: [['214 Fulton St'], ['hey@hotslice.example'], ['Instagram'], ['TikTok']] }
+    ] as { title: string; links?: Link[]; rows?: string[][] }[],
+    legal: ['© 2026 Hot Slice Pizza Co.', 'Concept site. No pizza was ordered.'],
+    brand: 'HOT SLICE'
+  }
+};
+
+export const money = (n: number) => '$' + n;
+export const pad2 = (n: number) => String(n).padStart(2, '0');
+```
+
+### `src/util.ts`
+```ts
+import type { CSSProperties } from 'react';
+import { DATA, pad2 } from './content';
+
+/* inline style with CSS custom properties (--r, --tile, …) */
+export const vars = (v: Record<string, string | number | undefined>) => v as CSSProperties;
+/* the delivery clock, mm:ss */
+export const clockText = (sec: number) => `${pad2(Math.floor(sec / 60))}:${pad2(sec % 60)}`;
+/* one run of the ribbon's slogans; the band repeats it four times */
+export const RIBBON_WORDS = DATA.ribbon.map((w) => w + '  •  ').join('');
+```
+
+### `src/cart.ts`
+```ts
+import { useSyncExternalStore } from 'react';
+
+/* tiny cart store: the menu adds, the order ticket adds and removes, the floating cart shows the total */
+export type CartLine = { name: string; price: number; qty: number };
+export type CartState = { count: number; total: number; items: CartLine[]; changed: boolean };
+
+const lines = new Map<string, CartLine>();
+const subs = new Set<() => void>();
+let state: CartState = { count: 0, total: 0, items: [], changed: false };
+
+const emit = () => {
+  let count = 0, total = 0;
+  lines.forEach((i) => { count += i.qty; total += i.qty * i.price; });
+  state = { count, total, items: [...lines.values()].map((i) => ({ ...i })), changed: true };
+  subs.forEach((f) => f());
+};
+
+export const cart = {
+  add(it: { name: string; price: number }) { const cur = lines.get(it.name); lines.set(it.name, { name: it.name, price: it.price, qty: (cur ? cur.qty : 0) + 1 }); emit(); },
+  remove(name: string) { const cur = lines.get(name); if (!cur) return; if (cur.qty > 1) cur.qty -= 1; else lines.delete(name); emit(); },
+  clear() { lines.clear(); emit(); },
+  subscribe(f: () => void) { subs.add(f); return () => { subs.delete(f); }; },
+  get: () => state,
+};
+
+export const useCart = () => useSyncExternalStore(cart.subscribe, cart.get);
+```
+
+### `src/components/Icons.tsx`
+```tsx
+import type { CSSProperties, JSX } from 'react';
+import type { BitKind, StepIcon } from '../content';
+
+/* Every drawing on the page that is not a photo: ui icons, the four step icons (tiny flat illustrations with an ink
+   outline), the hero's loose toppings and the courier seen from above. Colours are the palette's hex values. */
+
+export const Arrow = () => (
+  <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 9.5l7-7M4 2.5h5.5V8" /></svg>
+);
+
+export const Down = ({ style }: { style?: CSSProperties }) => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={style}><path d="M8 2.5v11M3.5 9l4.5 4.5L12.5 9" /></svg>
+);
+
+export const Plus = () => (
+  <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M7 1.5v11M1.5 7h11" /></svg>
+);
+
+export const Star = ({ off }: { off?: boolean }) => (
+  <svg className={off ? 'is-off' : undefined} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L10 14.9l-5.2 2.8 1-5.9L1.5 7.7l5.9-.8z" /></svg>
+);
+
+/* the chip's hover fill: one zigzag stroke drawn across the pill */
+export const Scribble = () => (
+  <svg viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M-8 3L108 1L-8 11L108 11L-8 21L108 21L-8 31L108 30" /></svg>
+);
+
+export const Logo = () => (
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 8C11 3.5 21 3.5 29 8L16 29z" fill="#FFF4DA" /><circle cx="13" cy="13" r="2.3" fill="#E8371E" /><circle cx="18.5" cy="17" r="1.9" fill="#E8371E" /></svg>
+);
+
+const Slice = () => (
+  <svg viewBox="0 0 70 70" aria-hidden="true"><g stroke="#23120B" strokeWidth="3.4" strokeLinejoin="round" strokeLinecap="round"><path d="M9 20C24 9 46 9 61 20L35 63z" fill="#FFC93C" /><path d="M9 20C24 9 46 9 61 20l-4 6.5C44 17.5 26 17.5 13 26.5z" fill="#F6E7C3" /><circle cx="29" cy="33" r="5" fill="#E8371E" /><circle cx="41" cy="38" r="4" fill="#E8371E" /><circle cx="35" cy="49" r="3" fill="#E8371E" /></g></svg>
+);
+const Flame = () => (
+  <svg viewBox="0 0 70 70" aria-hidden="true"><g stroke="#23120B" strokeWidth="3.4" strokeLinejoin="round" strokeLinecap="round"><path d="M35 6c2 12 19 18 19 36a19 19 0 0 1-38 0c0-9 6-13 7-21 6 3 9 7 9 13 3-8 4-17 3-28z" fill="#E8371E" /><path d="M35 34c1 6 9 9 9 16a9 9 0 0 1-18 0c0-4 3-6 4-9 2 1 4 3 4 5 1-3 1-8 1-12z" fill="#FFC93C" /></g></svg>
+);
+const Helmet = () => (
+  <svg viewBox="0 0 70 70" aria-hidden="true"><g stroke="#23120B" strokeWidth="3.4" strokeLinejoin="round" strokeLinecap="round"><path d="M9 43a26 26 0 0 1 52 0v6H9z" fill="#E8371E" /><path d="M38 43a14 14 0 0 1 23 0v6H38z" fill="#FFF4DA" /><path d="M5 49h60v7H5z" fill="#23120B" /><path d="M20 30c4-6 10-9 16-9" fill="none" stroke="#FFC93C" /></g></svg>
+);
+const Bell = () => (
+  <svg viewBox="0 0 70 70" aria-hidden="true"><g stroke="#23120B" strokeWidth="3.4" strokeLinejoin="round" strokeLinecap="round"><path d="M15 48V33a20 20 0 0 1 40 0v15l6 6H9z" fill="#FFC93C" /><path d="M28 58a7 7 0 0 0 14 0z" fill="#E8371E" /><path d="M35 6v7" fill="none" /><path d="M60 16l4-4M10 16l-4-4" fill="none" stroke="#E8371E" /></g></svg>
+);
+const STEPS: Record<StepIcon, () => JSX.Element> = { slice: Slice, flame: Flame, helmet: Helmet, bell: Bell };
+export const StepIconArt = ({ kind }: { kind: StepIcon }) => { const C = STEPS[kind]; return <C />; };
+
+const Basil = () => (
+  <svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 52C4 26 20 8 52 6c2 28-14 46-44 46z" fill="#1E8E4E" /><path d="M12 48C22 34 34 22 48 12" fill="none" stroke="#FFF4DA" strokeWidth="2.5" strokeLinecap="round" opacity=".7" /></svg>
+);
+const Pep = () => (
+  <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="#E8371E" /><circle cx="21" cy="22" r="4" fill="#FFF4DA" opacity=".8" /><circle cx="38" cy="27" r="3" fill="#FFF4DA" opacity=".8" /><circle cx="27" cy="40" r="3.5" fill="#FFF4DA" opacity=".8" /></svg>
+);
+const Olive = () => (
+  <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="20" fill="none" stroke="#23120B" strokeWidth="15" /></svg>
+);
+const Chili = () => (
+  <svg viewBox="0 0 60 60" aria-hidden="true"><path d="M12 14c10 2 16 10 20 20 4 9 10 15 22 16-10 6-24 4-32-8-6-9-8-18-10-28z" fill="#E8371E" /><path d="M12 14c-2-4 0-8 4-10" fill="none" stroke="#1E8E4E" strokeWidth="5" strokeLinecap="round" /></svg>
+);
+const BITS: Record<BitKind, () => JSX.Element> = { basil: Basil, pep: Pep, olive: Olive, chili: Chili };
+export const Bit = ({ kind }: { kind: BitKind }) => { const C = BITS[kind]; return <C />; };
+
+/* the courier seen from above, nose pointing right: it can follow any loop of the line */
+export const Courier = () => (
+  <svg viewBox="0 0 140 80" aria-hidden="true">
+    <rect x="5" y="33.5" width="22" height="13" rx="6.5" fill="#23120B" /><rect x="121" y="34" width="18" height="12" rx="6" fill="#23120B" />
+    <rect x="40" y="27" width="64" height="26" rx="13" fill="#E8371E" stroke="#23120B" strokeWidth="2.5" /><rect x="104" y="31" width="28" height="18" rx="9" fill="#E8371E" stroke="#23120B" strokeWidth="2.5" />
+    <rect x="95" y="20" width="14" height="40" rx="7" fill="#E8371E" stroke="#23120B" strokeWidth="2.5" /><circle cx="128" cy="40" r="3.8" fill="#FFC93C" />
+    <rect x="9" y="17" width="42" height="46" rx="8" fill="#FFF4DA" stroke="#23120B" strokeWidth="2.5" /><rect x="10.5" y="18.5" width="11" height="43" rx="5.5" fill="#1E8E4E" />
+    <circle cx="35" cy="40" r="8" fill="#E8371E" /><circle cx="35" cy="40" r="4.2" fill="#FFC93C" />
+    <path d="M71 24.5l29-7M71 55.5l29 7" stroke="#23120B" strokeWidth="12.5" strokeLinecap="round" /><path d="M71 24.5l29-7M71 55.5l29 7" stroke="#FFF4DA" strokeWidth="8" strokeLinecap="round" />
+    <ellipse cx="67" cy="40" rx="12" ry="20.5" fill="#FFF4DA" stroke="#23120B" strokeWidth="2.5" />
+    <path d="M101.5 12.5v55" stroke="#23120B" strokeWidth="5.5" strokeLinecap="round" /><circle cx="72" cy="40" r="12.5" fill="#23120B" />
+    <rect x="65" y="37.5" width="19" height="5" rx="2.5" fill="#FFC93C" />
+  </svg>
+);
+```
+
+### `src/components/Ui.tsx`
+```tsx
+import { Fragment } from 'react';
+import type { Link } from '../content';
+import { Arrow, Scribble } from './Icons';
+
+/* lines of one heading, with a <br> between them */
+export const Lines = ({ lines }: { lines: string[] }) => (
+  <>{lines.map((l, i) => <Fragment key={i}>{i > 0 && <br />}{l}</Fragment>)}</>
+);
+
+/* small pill button; its fill grows out of the arrow dot on hover */
+export const Cta = ({ link: [text, href], mod = '' }: { link: Link; mod?: string }) => (
+  <a className={`cta ${mod}`} href={href}><span>{text}</span><span className="cta-dot"><Arrow /></span></a>
+);
+
+/* nav pill (a link) or filter pill (a button); a scribble fills it on hover */
+export const ChipLink = ({ text, href }: { text: string; href: string }) => (
+  <a className="chip" href={href}><Scribble /><span>{text}</span></a>
+);
+export const ChipButton = ({ text, pressed, filter }: { text: string; pressed: boolean; filter: string }) => (
+  <button type="button" className="chip" aria-pressed={pressed} data-filter={filter}><Scribble /><span>{text}</span></button>
+);
+
+/* section head: small label at the left edge, title in the centre */
+export const SecHead = ({ label, title }: { label: string; title: string[] }) => (
+  <div className="sec-head"><p className="label">{label}</p><h2 className="h-sec"><Lines lines={title} /></h2></div>
+);
+```
+
+### `src/components/Header.tsx`
+```tsx
+import { DATA } from '../content';
+import { ChipLink, Cta, Lines } from './Ui';
+
+export default function Header() {
+  const d = DATA.header;
+  return (
+    <header className="hd">
+      <nav className="hd-nav" aria-label="Main">{d.nav.map(([t, h]) => <ChipLink key={h} text={t} href={h} />)}</nav>
+      <a className="hd-logo" href="#top">{d.brand}</a>
+      <div className="hd-end"><p className="hd-hours t-micro"><Lines lines={d.hours} /></p><Cta link={d.cta} /></div>
+    </header>
+  );
+}
+```
+
+### `src/components/Hero.tsx`
+```tsx
+import { vars } from '../util';
+import { DATA } from '../content';
+import { Bit } from './Icons';
+
+/* side graphics: two different pours of sauce. Right, a zigzag drizzle that tapers into drops; left, its looser
+   cousin, set lower and leaning the other way (fewer, wider swings that open up as they go, not its mirror).
+   One shared filter roughens the edges and knocks out a little grain, so they sit with the printed look of the
+   illustrations. */
+const pt = (x: number, y: number, k: number) => `${k ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
+let pour = '';
+for (let k = 0; k <= 170; k++) { const t = k / 170, u = t * Math.PI * 4.5 + 0.4; pour += pt(150 + Math.sin(u) * (64 + 44 * t) * (1 + 0.16 * Math.sin(u * 1.3 + 1)), 40 + 384 * t - Math.cos(u * 2) * 8, k); }
+let drizzle = '';
+for (let k = 0; k <= 170; k++) { const t = k / 170, u = t * Math.PI * 5; drizzle += pt(150 + Math.sin(u) * (112 - 62 * t) + 18 * t, 30 + 380 * t - Math.cos(u * 2) * 7, k); }
+
+export default function Hero() {
+  const d = DATA.hero;
+  return (
+    <section data-block="hero" className="hero" id="hero">
+      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true"><defs>
+        <filter id="hero-rough" x="-12%" y="-12%" width="124%" height="124%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves={2} seed={7} result="wobble" />
+          <feDisplacementMap in="SourceGraphic" in2="wobble" scale={11} xChannelSelector="R" yChannelSelector="G" result="shape" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.4" numOctaves={2} seed={3} result="grain" />
+          <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  16 0 0 0 -11.4" result="specks" />
+          <feComposite in="shape" in2="specks" operator="out" />
+        </filter>
+      </defs></svg>
+      <svg className="hero-loop hero-loop--l" viewBox="0 0 300 470" aria-hidden="true"><g filter="url(#hero-rough)" transform="rotate(-24 150 235)">
+        <path className="hero-pour" pathLength="1" strokeWidth="41" d={pour} />
+        <circle className="hero-drop" cx="226" cy="6" r="13" />
+      </g></svg>
+      <svg className="hero-loop hero-loop--r" viewBox="0 0 300 470" aria-hidden="true"><g filter="url(#hero-rough)" transform="rotate(22 150 235)">
+        <path className="hero-pour" pathLength="1" strokeWidth="38" d={drizzle} />
+        <circle className="hero-drop" cx="212" cy="446" r="15" /><circle className="hero-drop" cx="186" cy="474" r="8" />
+      </g></svg>
+      {d.bits.map((b, i) => <span key={i} className="hero-bit" style={vars({ left: b.x, top: b.y, '--s': `${b.s / 16}rem`, '--a': `${b.a}deg`, '--t': `${b.t}s` })}><Bit kind={b.k} /></span>)}
+      <h1 className="hero-title h-hero">
+        {d.title.map((l) => <span key={l} className="hero-line">{l}</span>)}
+        {d.pills.map((p) => <span key={p.text} className="hero-pill" style={{ left: p.x, top: p.y }}><span className="tag" style={vars({ '--r': `${p.r}deg` })}>{p.text}</span></span>)}
+      </h1>
+      <div className="hero-globe">
+        <div className="hero-spin"><div className="hero-disc"><img src={d.pizza} alt="" width="1024" height="1024" decoding="async" /></div></div>
+        <img className="hero-rider" src={d.rider} alt="A courier on a red scooter riding over a giant pizza" width="720" height="541" decoding="async" />
+      </div>
+    </section>
+  );
+}
+```
+
+### `src/components/Ribbon.tsx`
+```tsx
+import { RIBBON_WORDS } from '../util';
+
+/* TRANSITION: ribbon (hero → about). A tomato band rises across the page with the slogans running along it. */
+export default function Ribbon() {
+  return (
+    <div data-transition="ribbon">
+      <svg className="ribbon-svg" viewBox="0 0 1440 400" aria-hidden="true">
+        <path className="ribbon-under" d="M-140 372C260 258 760 120 1580 176V460H-140Z" />
+        <path id="ribbon-path" className="ribbon-band" d="M-140 372C260 258 760 120 1580 176" />
+        <text className="ribbon-text" dy="22"><textPath href="#ribbon-path" startOffset="0">{RIBBON_WORDS.repeat(4)}</textPath></text>
+      </svg>
+    </div>
+  );
+}
+```
+
+### `src/components/About.tsx`
+```tsx
+import { Fragment } from 'react';
+import { vars } from '../util';
+import { DATA } from '../content';
+
+/* BLOCK: about. Every letter is its own <i>, so the scroll can ink the paragraph in letter by letter. */
+export default function About() {
+  const d = DATA.about;
+  return (
+    <section data-block="about" className="about" id="about">
+      <div className="about-pin">
+        <p className="label">{d.label}</p>
+        <div className="about-wrap">
+          <h2 className="sr-only">About Hot Slice</h2>
+          <p className="about-text h-say" aria-label={d.text}>
+            {d.text.split(' ').map((w, i) => (
+              <Fragment key={i}>{i > 0 && ' '}<span aria-hidden="true">{[...w].map((c, j) => <i key={j}>{c}</i>)}</span></Fragment>
+            ))}
+          </p>
+          {d.facts.map((f) => <span key={f.text} className="about-fact"><span className="tag tag--accent" style={vars({ '--r': `${f.r}deg` })}>{f.text}</span></span>)}
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+### `src/components/Conveyor.tsx`
+```tsx
+import { vars } from '../util';
+import { DATA } from '../content';
+
+/* TRANSITION: conveyor (about → menu). A row of square tiles slides sideways with the scroll. */
+export default function Conveyor() {
+  return (
+    <div data-transition="conveyor">
+      <div className="conv-track">{DATA.conveyor.map((t, i) => (
+        <div key={i} className={`conv-tile${t.art ? ' conv-tile--art' : ''}`} style={vars({ '--tile': t.tile, '--tile-ink': t.ink })}>
+          {t.image
+            ? <img src={t.image} alt={t.alt} width="640" height="640" loading="lazy" decoding="async" />
+            : <><span className="conv-big">{t.big}</span><span className="conv-note t-micro"><span>{t.note?.[0]}</span><span>{t.note?.[1]}</span></span></>}
+        </div>
+      ))}</div>
+    </div>
+  );
+}
+```
+
+### `src/components/Menu.tsx`
+```tsx
+import { useRef, useState } from 'react';
+import { vars } from '../util';
+import { DATA, money, type MenuItem } from '../content';
+import { cart } from '../cart';
+import { Plus } from './Icons';
+import { ChipButton, Cta, Lines, SecHead } from './Ui';
+
+/* the + button: adds the pie to the box and turns green for a moment */
+function AddButton({ item }: { item: MenuItem }) {
+  const [added, setAdded] = useState(false);
+  const timer = useRef(0);
+  return (
+    <button className={`menu-add${added ? ' is-added' : ''}`} type="button" aria-label={`Add ${item.name} to your box`}
+      onClick={() => { cart.add(item); setAdded(true); window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setAdded(false), 900); }}>
+      <Plus />
+    </button>
+  );
+}
+
+/* BLOCK: menu. The filter (src/motion/menu.ts) hides cards and slides the rest to their new seats. */
+export default function Menu() {
+  const d = DATA.menu;
+  return (
+    <section data-block="menu" className="menu" id="menu">
+      <SecHead label={d.label} title={d.title} />
+      <div className="menu-filters" role="group" aria-label="Filter pizzas">{d.filters.map((f, i) => <ChipButton key={f} text={f} pressed={i === 0} filter={f} />)}</div>
+      <ul className="menu-grid">{d.items.map((it, i) => (
+        <li key={it.name} className="menu-card" data-i={i}>
+          <div className="menu-tile" style={vars({ '--tile': it.tile })}>
+            <div className="menu-tags">{it.tags.filter((t) => t !== 'Classic').map((t) => <span key={t} className="menu-tag" data-tag={t}>{t}</span>)}</div>
+            <img className="menu-pie" src={it.image} alt={`${it.name} pizza, seen from above`} width="640" height="640" decoding="async" />
+          </div>
+          <div className="menu-row">
+            <span className="menu-price num">{money(it.price)}</span>
+            <div className="menu-info"><h3 className="h-name">{it.name}</h3><p className="menu-desc t-micro">{it.desc}</p></div>
+            <AddButton item={it} />
+          </div>
+        </li>
+      ))}</ul>
+      <div className="menu-end">
+        <h2 className="menu-end-title h-sec"><Lines lines={d.end.title} />{d.end.pills.map((p) => <span key={p} className="tag">{p}</span>)}</h2>
+        <Cta link={d.end.cta} mod="cta--l" />
+      </div>
+    </section>
+  );
+}
+```
+
+### `src/components/Delivery.tsx`
+```tsx
+import { clockText, vars } from '../util';
+import { DATA } from '../content';
+import { Courier, StepIconArt } from './Icons';
+import { SecHead } from './Ui';
+
+/* BLOCK: delivery, the one place the courier lives. One fat line loops through the four steps and is drawn by the
+   scroll; the courier rides its tip (src/motion/delivery.ts). */
+export default function Delivery() {
+  const d = DATA.delivery;
+  return (
+    <section data-block="delivery" className="delivery" id="delivery">
+      <SecHead label={d.label} title={d.title} />
+      <div className="delivery-stage">
+        <svg className="delivery-line" aria-hidden="true"><path /></svg>
+        <ol>{d.steps.map((s) => (
+            <li key={s.a} className="delivery-step" style={vars({ '--x': s.x, '--pad': s.pad })}>
+              <h3 className="delivery-name h-step"><span>{s.a}</span><span className="delivery-icon"><StepIconArt kind={s.icon} /></span><span>{s.b}</span></h3>
+              <p className="delivery-bubble">{s.text}</p>
+            </li>
+        ))}</ol>
+        <span className="delivery-end tag">{d.end}</span>
+        <div className="delivery-rider" aria-hidden="true"><Courier /></div>
+      </div>
+      <p className="delivery-clock" role="timer" aria-label="Delivery countdown"><b>{clockText(d.minutes * 60)}</b><span>{d.steps[0].status}</span></p>
+    </section>
+  );
+}
+```
+
+### `src/components/Reviews.tsx`
+```tsx
+import { vars } from '../util';
+import { DATA, pad2 } from '../content';
+import { Down, Star } from './Icons';
+import { SecHead } from './Ui';
+
+/* BLOCK: reviews. A stack of cards on a tomato panel; src/motion/reviews.ts flips through them. */
+export default function Reviews() {
+  const d = DATA.reviews, n = d.items.length;
+  return (
+    <section data-block="reviews" className="reviews" id="reviews">
+      <SecHead label={d.label} title={d.title} />
+      <div className="reviews-panel" data-theme="tomato">
+        <ul className="reviews-stats">{d.stats.map((s) => <li key={s.label} className="reviews-stat"><b>{s.value.toFixed(s.decimals) + s.suffix}</b><span>{s.label}</span></li>)}</ul>
+        <ul className="reviews-stack" tabIndex={0} role="group" aria-roledescription="carousel" aria-label="Customer reviews">{d.items.map((r, i) => (
+          <li key={r.name} className="reviews-card" data-i={i}>
+            <div>
+              <div className="reviews-top">
+                <span className="reviews-stars" role="img" aria-label={`${r.stars} out of 5 stars`}>{[1, 2, 3, 4, 5].map((k) => <Star key={k} off={k > r.stars} />)}</span>
+                <span className="reviews-pie t-micro">{r.pie}</span>
+              </div>
+              <h3 className="h-say" style={{ marginTop: 'clamp(.875rem,1.8vw,1.5rem)' }}>{r.title}</h3>
+            </div>
+            <div className="reviews-btm">
+              <div className="reviews-who"><span className="reviews-face" style={vars({ '--face': r.face })} aria-hidden="true">{r.name[0]}</span><b className="h-name">{r.name}</b><span className="t-cap">{r.where}</span></div>
+              <p className="t-lead">{r.text}</p>
+            </div>
+          </li>
+        ))}</ul>
+        <div className="reviews-nav">
+          <button className="reviews-arrow" type="button" data-dir="1" aria-label="Next review"><Down style={{ transform: 'rotate(180deg)' }} /></button>
+          <span className="reviews-count t-micro num" aria-live="polite">01 / {pad2(n)}</span>
+          <button className="reviews-arrow" type="button" data-dir="-1" aria-label="Previous review"><Down /></button>
+        </div>
+        <span className="reviews-cursor" aria-hidden="true"><Down /></span>
+      </div>
+    </section>
+  );
+}
+```
+
+### `src/components/Faq.tsx`
+```tsx
+import { useRef, useState } from 'react';
+import { DATA } from '../content';
+import { layoutChanged } from '../motion/env';
+import { Lines } from './Ui';
+import { Logo } from './Icons';
+
+/* BLOCK: faq, written as a chat. One question is open at a time; its answer slides in as a reply bubble and the
+   arrow in the drawing pokes at the box. */
+export default function Faq() {
+  const d = DATA.faq;
+  const [open, setOpen] = useState(0);
+  const [poke, setPoke] = useState(false);
+  const pokeT = useRef(0);
+  const toggle = (i: number) => {
+    setOpen((o) => (o === i ? -1 : i));
+    setPoke(true); window.clearTimeout(pokeT.current); pokeT.current = window.setTimeout(() => setPoke(false), 520);
+    window.setTimeout(layoutChanged, 500);
+  };
+  return (
+    <section data-block="faq" className="faq" id="faq">
+      <div className="faq-side">
+        <div><p className="label">{d.label}</p><h2 className="faq-title h-sec"><Lines lines={d.title} /></h2></div>
+        <svg className={`faq-art${poke ? ' is-poke' : ''}`} viewBox="0 0 430 300" role="img" aria-label="An open pizza box with steam rising and an arrow pointing at it">
+          <g stroke="#23120B" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round">
+            <path d="M70 196L96 64l160-34 22 122z" fill="#FFFBF0" />
+            <path d="M152 92l42 18-46 22z" fill="#E8371E" />
+            <path d="M70 196l138-44 152 44-150 50z" fill="#FFFBF0" />
+            <path d="M70 196v26l140 50v-26z" fill="#F6E7C3" />
+            <path d="M360 196v26l-150 50v-26z" fill="#F6E7C3" />
+            <ellipse cx="212" cy="198" rx="104" ry="32" fill="#FFC93C" />
+            <ellipse cx="212" cy="198" rx="86" ry="24" fill="#E8371E" />
+            <g fill="#FFF4DA" strokeWidth="3.5"><ellipse cx="176" cy="192" rx="13" ry="5.5" /><ellipse cx="226" cy="187" rx="14" ry="6" /><ellipse cx="204" cy="208" rx="13" ry="5.5" /><ellipse cx="254" cy="204" rx="12" ry="5" /></g>
+            <g fill="none"><path d="M168 150c-12-12 12-22 0-36" /><path d="M212 142c-12-12 12-22 0-36" /><path d="M256 150c-12-12 12-22 0-36" /></g>
+            <path className="faq-arrow" d="M372 22l34 26-52 62 24 18-86 18 14-84 22 18z" fill="#E8371E" />
+          </g>
+        </svg>
+      </div>
+      <ul className="faq-list">{d.items.map((f, i) => (
+        <li key={f.q} className={`faq-q${open === i ? ' is-open' : ''}`}>
+          <h3><button className="faq-qbtn" type="button" aria-expanded={open === i} aria-controls={`faq-a-${i}`} id={`faq-q-${i}`} onClick={() => toggle(i)}>{f.q}</button></h3>
+          <div className="faq-a" id={`faq-a-${i}`} role="region" aria-labelledby={`faq-q-${i}`}><div><div className="faq-reply"><p>{f.a}</p><span className="faq-me" aria-hidden="true"><Logo /></span></div></div></div>
+        </li>
+      ))}</ul>
+    </section>
+  );
+}
+```
+
+### `src/components/Order.tsx`
+```tsx
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { DATA, money } from '../content';
+import { cart, useCart } from '../cart';
+import { layoutChanged } from '../motion/env';
+import { Arrow } from './Icons';
+
+type Field = 'address' | 'phone';
+const RULES: Record<Field, (v: string) => string> = {
+  address: (v) => (v.trim().length >= 5 ? '' : 'Add a street and a number so we can find the door.'),
+  phone: (v) => (v.replace(/\D/g, '').length >= 7 ? '' : 'Add a number the courier can call.'),
+};
+const FIELDS: { name: Field; label: string; type: string; mode?: 'tel'; auto: string; placeholder: string }[] = [
+  { name: 'address', label: 'Delivery address', type: 'text', auto: 'street-address', placeholder: '214 Fulton St, apt 5' },
+  { name: 'phone', label: 'Phone', type: 'tel', mode: 'tel', auto: 'tel', placeholder: '(555) 025-0025' },
+];
+
+const Row = ({ a, b, lead, sum }: { a: string; b: string; lead?: ReactNode; sum?: boolean }) => (
+  <div className="order-row" style={sum ? { marginTop: '.5rem' } : undefined}>{lead}<span>{a}</span><i></i><b className={sum ? 'order-sum' : undefined}>{b}</b></div>
+);
+
+/* BLOCK: order. A ticket that lists the box, two checked fields and a door that opens while you are on the order
+   button (click the door to keep it open). Sending shows a confirmation; nothing is sent anywhere. */
+export default function Order() {
+  const d = DATA.order;
+  const state = useCart();
+  const [values, setValues] = useState<Record<Field, string>>({ address: '', phone: '' });
+  const [errors, setErrors] = useState<Record<Field, string>>({ address: '', phone: '' });
+  const [checked, setChecked] = useState<Record<Field, boolean>>({ address: false, phone: false });
+  const [hover, setHover] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const [done, setDone] = useState<{ summary: string; address: string } | null>(null);
+  const doneRef = useRef<HTMLDivElement>(null);
+  const addressRef = useRef<HTMLInputElement>(null);
+  const inputs = useRef<Partial<Record<Field, HTMLInputElement | null>>>({});
+  const back = useRef(false);
+
+  /* the ticket changes height with the box */
+  useEffect(() => { if (state.changed) layoutChanged(); }, [state]);
+  useEffect(() => {
+    if (done) doneRef.current?.focus({ preventScroll: true });
+    else if (back.current) addressRef.current?.focus({ preventScroll: true });
+    if (done || back.current) layoutChanged();
+  }, [done]);
+
+  const check = (name: Field, v = values[name]) => { const msg = RULES[name](v); setErrors((e) => ({ ...e, [name]: msg })); setChecked((c) => ({ ...c, [name]: true })); return !msg; };
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const bad = FIELDS.filter((f) => !check(f.name));
+    if (bad.length) { inputs.current[bad[0].name]?.focus(); return; }
+    const address = values.address.trim().replace(/[<>&]/g, '');
+    const summary = state.count ? `${state.items.map((i) => `${i.qty} × ${i.name}`).join(', ')}, ${money(state.total)},` : 'A courier is';
+    setDone({ summary, address }); setPinned(true); setHover(false);
+  };
+  const again = () => {
+    setValues({ address: '', phone: '' }); setErrors({ address: '', phone: '' }); setChecked({ address: false, phone: false });
+    cart.clear(); back.current = true; setDone(null); setPinned(false); setHover(false);
+  };
+  const open = hover || pinned;
+
+  return (
+    <section data-block="order" className={`order${open ? ' is-open' : ''}`} id="order">
+      <div className="order-panel" data-theme="yellow">
+        <div className="order-head"><h2 className="h-hero" style={{ fontSize: 'clamp(3.75rem,10.5vw,9.375rem)' }}>{d.title}</h2>{d.pills.map((p) => <span key={p} className="tag">{p}</span>)}</div>
+        <p className="order-lead t-lead">{d.lead}</p>
+        <div className="order-main">
+          <form className="order-ticket" noValidate hidden={!!done} onSubmit={submit}>
+            <div className="order-ticket-head"><span className="label" style={{ fontSize: '.8125rem' }}>{d.ticket}</span><span className="t-micro num">{d.number}</span></div>
+            <div className="order-lines" aria-live="polite">
+              {state.count
+                ? state.items.map((i) => (
+                  <Row key={i.name} a={i.name} b={money(i.qty * i.price)} lead={
+                    <span className="order-qty">
+                      <button className="order-step" type="button" aria-label={`One less ${i.name}`} onClick={() => cart.remove(i.name)}>−</button>
+                      <span>{i.qty}</span>
+                      <button className="order-step" type="button" aria-label={`One more ${i.name}`} onClick={() => cart.add(i)}>+</button>
+                    </span>} />))
+                : <p className="order-empty">Your box is empty. <a className="link" href="#menu">Pick a pie</a> first, or order and tell the courier at the door.</p>}
+              <div className="order-total"><Row a="Delivery" b="Free" /><Row a="Total" b={money(state.total)} sum /></div>
+            </div>
+            <div className="order-fields">{FIELDS.map((f) => (
+              <div key={f.name} className="order-field">
+                <label className="t-micro" htmlFor={`order-${f.name}`}>{f.label}</label>
+                <input id={`order-${f.name}`} name={f.name} type={f.type} inputMode={f.mode} autoComplete={f.auto} placeholder={f.placeholder} aria-describedby={`order-${f.name}-err`}
+                  aria-invalid={checked[f.name] ? !!errors[f.name] : undefined} value={values[f.name]}
+                  ref={(el) => { inputs.current[f.name] = el; if (f.name === 'address') addressRef.current = el; }}
+                  onChange={(e) => { const v = e.target.value; setValues((s) => ({ ...s, [f.name]: v })); if (errors[f.name]) check(f.name, v); }}
+                  onBlur={(e) => { if (e.target.value) check(f.name, e.target.value); }} />
+                <span className="order-err" id={`order-${f.name}-err`} role="alert">{errors[f.name]}</span>
+              </div>
+            ))}</div>
+            <button className="cta cta--l cta--wide order-submit" type="submit"
+              onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHover(true); }} onPointerLeave={() => setHover(false)}
+              onFocus={() => setHover(true)} onBlur={() => setHover(false)}>
+              <span>{d.submit}</span><span className="cta-dot"><Arrow /></span>
+            </button>
+            <p className="order-note t-micro">{d.note}</p>
+          </form>
+          <div className="order-done" hidden={!done} tabIndex={-1} ref={doneRef}>{done && <>
+            <p className="t-micro">{d.ticket} {d.number} · confirmed</p>
+            <h3 className="h-say" style={{ marginTop: '.75rem', fontSize: 'clamp(1.625rem,2.8vw,2.5rem)' }}>Order’s in. 25:00 on the clock.</h3>
+            <p>{done.summary} heading to <b>{done.address}</b>.</p>
+            <p className="t-micro" style={{ opacity: 0.7 }}>This is a concept site, so nothing was actually sent. Sorry about the cravings.</p>
+            <button className="cta" type="button" onClick={again}><span>Start another order</span><span className="cta-dot"><Arrow /></span></button>
+          </>}</div>
+          <div className="order-scene">
+            <button className="order-door" type="button" aria-label="Open the door" aria-pressed={open} onClick={() => { setPinned(!pinned); setHover(false); }}>
+              <span className="order-inside"><span>{d.doorSays}</span></span>
+              <img className="order-frame" src="img/door-frame.webp" alt="" width="655" height="984" loading="lazy" decoding="async" />
+              <img className="order-leaf" src="img/door-leaf.webp" alt="" width="396" height="795" loading="lazy" decoding="async" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+```
+
+### `src/components/Footer.tsx`
+```tsx
+import { DATA } from '../content';
+import { Cta } from './Ui';
+
+/* BLOCK: footer, on tomato. The wordmark is fitted to the width and stretched by the scroll (src/motion/footer.ts). */
+export default function Footer() {
+  const d = DATA.footer;
+  return (
+    <footer data-block="footer" data-theme="tomato" className="foot">
+      <svg className="foot-loops" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path d="M-60 220C140 40 420 60 420 240S140 460 220 620 620 760 700 560 520 240 760 160s420 140 320 360-60 420 220 380 260-300 120-460 60-360 260-320" />
+        <path d="M180 960C120 760 300 640 440 720s120 260-40 280M1080 -40c-80 160 60 300 200 260s140-240 0-280" />
+      </svg>
+      <div className="foot-top">
+        <div>
+          <h2 className="foot-say h-say">{d.say.map((l) => <span key={l} className="foot-say-mask"><span>{l}</span></span>)}</h2>
+          <Cta link={d.cta} mod="cta--light" />
+          <p className="foot-mail t-lead"><span>{d.contact[0]}</span><a className="link" href={d.contact[2]}>{d.contact[1]}</a></p>
+        </div>
+        {d.cols.map((c) => (
+          <div key={c.title} className="foot-col t-lead"><h3>{c.title}</h3><ul>
+            {c.links
+              ? c.links.map(([t, h]) => <li key={h}><a className="link" href={h}>{t}</a></li>)
+              : c.rows?.map((r) => <li key={r[0]}>{r.map((v) => <span key={v}>{v}</span>)}</li>)}
+          </ul></div>
+        ))}
+      </div>
+      <div className="foot-btm">
+        <p className="foot-legal t-micro">{d.legal.map((t) => <span key={t}>{t}</span>)}</p>
+        <p className="foot-brand" aria-label={d.brand}>{[...d.brand].map((ch, i) => ch === ' '
+          ? <span key={i} className="foot-letter foot-letter--gap" aria-hidden="true"></span>
+          : <span key={i} className="foot-letter" aria-hidden="true">{ch}</span>)}</p>
+      </div>
+    </footer>
+  );
+}
+```
+
+### `src/components/Cart.tsx`
+```tsx
+import { money } from '../content';
+import { useCart } from '../cart';
+
+/* floating cart: shows up once something is in the box, links to the order ticket */
+export default function Cart() {
+  const { count, total, changed } = useCart();
+  return (
+    <a className={`cart${count > 0 ? ' is-on' : ''}`} href="#order" aria-live="polite" aria-label={changed ? `Your box: ${count} items, ${money(total)}. Go to order.` : undefined}>
+      <span>Your box</span><span className="cart-total num">{count ? money(total) : ''}</span><b className="cart-count">{count}</b>
+    </a>
+  );
+}
+```
+
+### `src/motion/env.ts`
+```ts
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
+export { gsap, ScrollTrigger };
+
+export const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T;
+export const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
+export const mqReduce = matchMedia('(prefers-reduced-motion: reduce)');
+export const mqMobile = matchMedia('(max-width: 991px)');
+export const mqPhone = matchMedia('(max-width: 767px)');
+export const mqHover = matchMedia('(hover: hover) and (pointer: fine)');
+export const reduced = () => mqReduce.matches;
+/* with reduced motion nothing animates: the page is built static (the delivery line still follows the scroll) */
+export const live = !reduced();
+export const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+export const docTop = (el: HTMLElement | null) => { let y = 0; while (el) { y += el.offsetTop; el = el.offsetParent as HTMLElement | null; } return y; };
+
+/* anything that changes the page height says so; triggers and the delivery line are re-measured (see boot.ts) */
+export const layoutChanged = () => dispatchEvent(new Event('layout:change'));
+```
+
+### `src/motion/boot.ts`
+```ts
+import Lenis from 'lenis';
+import { $, $$, docTop, gsap, live, mqHover, mqMobile, reduced, ScrollTrigger } from './env';
+import { initHeader, initMagnets } from './header';
+import { initHero } from './hero';
+import { initAbout } from './about';
+import { initMenu } from './menu';
+import { initDelivery } from './delivery';
+import { initReviews } from './reviews';
+import { initOrder } from './order';
+import { initRibbon } from './ribbon';
+import { initConveyor } from './conveyor';
+import { initFooter } from './footer';
+
+/* Attaches the motion to the rendered page, once, in the original order (blocks top to bottom, then the two
+   transitions and the footer): the order the ScrollTriggers are created in is the order they refresh in. */
+const BLOCKS: Record<string, (root: HTMLElement) => void> = { hero: initHero, about: initAbout, menu: initMenu, delivery: initDelivery, reviews: initReviews, order: initOrder };
+
+export function boot() {
+  initHeader($('.hd'));
+  $$('.page [data-block]').forEach((el) => BLOCKS[el.dataset.block!]?.(el));
+  initRibbon($('[data-transition="ribbon"]'));
+  initConveyor($('[data-transition="conveyor"]'));
+  initFooter($('.foot'));
+  initMagnets();
+
+  /* smooth scroll on desktop only; phones keep native scrolling */
+  let lenis: Lenis | null = null;
+  if (live && mqHover.matches && !mqMobile.matches) {
+    lenis = new Lenis({ lerp: 0.1 });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((t) => lenis!.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+  }
+  /* in-page links glide to their block */
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest('a[href^="#"]'); if (!a) return;
+    const href = a.getAttribute('href')!; if (href.length < 2) return;
+    const target = $(href); if (!target) return;
+    e.preventDefault();
+    const top = docTop(target);
+    if (lenis) lenis.scrollTo(top); else scrollTo({ top, behavior: reduced() ? 'auto' : 'smooth' });
+  });
+
+  /* anything that changes page height: re-measure the triggers and the delivery line */
+  let relayoutT = 0;
+  const relayout = () => { clearTimeout(relayoutT); relayoutT = window.setTimeout(() => { ScrollTrigger.refresh(); dispatchEvent(new Event('route:measure')); }, 180); };
+  addEventListener('layout:change', relayout);
+  addEventListener('resize', relayout);
+  addEventListener('load', relayout);
+  if (document.readyState === 'complete') relayout();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+  if (window.ResizeObserver) { let seenH = 0; new ResizeObserver(() => { const h = $('.page').offsetHeight; if (h !== seenH) { seenH = h; relayout(); } }).observe($('.page')); }
+}
+```
+
+### `src/motion/header.ts`
+```ts
+import { mqHover, live, gsap } from './env';
+
+/* the logo gets a paper pill and the hours fade once the page has scrolled */
+export function initHeader(root: HTMLElement) {
+  const onScroll = () => root.classList.toggle('is-scrolled', scrollY > 40);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+}
+
+/* magnetic pull on every .cta (pointer devices only) */
+export function initMagnets() {
+  if (!live || !mqHover.matches) return;
+  const pulled = new WeakSet<HTMLElement>();
+  document.addEventListener('pointermove', (e) => {
+    const b = (e.target as Element).closest?.<HTMLElement>('.cta'); if (!b) return;
+    const r = b.getBoundingClientRect(), x = +gsap.getProperty(b, 'x'), y = +gsap.getProperty(b, 'y');
+    const cx = r.left + r.width / 2 - x, cy = r.top + r.height / 2 - y;
+    gsap.to(b, { x: (e.clientX - cx) * 0.22, y: (e.clientY - cy) * 0.3, duration: 0.35, ease: 'power3.out', overwrite: 'auto' });
+    if (!pulled.has(b)) { pulled.add(b); b.addEventListener('pointerleave', () => { pulled.delete(b); gsap.to(b, { x: 0, y: 0, duration: 0.7, ease: 'elastic.out(1,0.45)', overwrite: 'auto' }); }, { once: true }); }
+  });
+}
+```
+
+### `src/motion/hero.ts`
+```ts
+import { $, $$, gsap, live, mqHover } from './env';
+
+/* BLOCK: hero. Entrance, scroll drift, and the pointer play on desktop. */
+export function initHero(root: HTMLElement) {
+  if (!live) return;
+  const pills = $$('.hero-pill', root), loops = $$('.hero-pour', root);
+  /* entrance: the headline leads; pills land on it; the pizza rises with the courier already riding */
+  gsap.from($$('.hero-line', root), { yPercent: 22, opacity: 0, duration: 0.9, ease: 'expo.out', stagger: 0.08 });
+  gsap.from($('.hero-globe', root), { yPercent: 16, duration: 1.2, ease: 'expo.out', delay: 0.1 });
+  [0.45, 0.56, 0.7].forEach((delay, i) => pills[i] && gsap.from(pills[i].firstElementChild, { scale: 0.5, opacity: 0, rotation: '-=14', duration: 0.5, ease: 'back.out(2)', delay }));
+  gsap.fromTo(loops, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.5, ease: 'power2.inOut', delay: 0.2, stagger: 0.15 });
+  gsap.from($$('.hero-loop circle', root), { scale: 0, transformOrigin: '50% 50%', duration: 0.45, ease: 'back.out(2.4)', delay: (i: number) => 1.6 + i * 0.09 });
+  gsap.to($('.hero-loop--l', root), { yPercent: -8, rotation: -8, ease: 'none', scrollTrigger: { trigger: root, start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.to($('.hero-loop--r', root), { yPercent: -16, ease: 'none', scrollTrigger: { trigger: root, start: 'top top', end: 'bottom top', scrub: true } });
+  /* scrolling turns the planet faster and lets the headline drift */
+  gsap.to($('.hero-spin', root), { rotation: -50, ease: 'none', scrollTrigger: { trigger: root, start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.to($('.hero-title', root), { yPercent: -18, ease: 'none', scrollTrigger: { trigger: root, start: 'top top', end: 'bottom top', scrub: true } });
+
+  /* interaction: pills lean away from the cursor, the loose toppings drift with it */
+  if (!mqHover.matches) return;
+  const quick = (el: Element, prop: string, duration: number) => gsap.quickTo(el, prop, { duration, ease: 'power3' });
+  const movers = pills.map((el) => ({ el, x: quick(el, 'x', 0.6), y: quick(el, 'y', 0.6), r: quick(el, 'rotation', 0.6) }));
+  const bits = $$('.hero-bit', root).map((el, i) => ({ k: 10 + (i % 3) * 9, x: quick(el, 'x', 1), y: quick(el, 'y', 1) }));
+  let raf = 0, px = 0, py = 0;
+  const run = () => {
+    raf = 0;
+    movers.forEach((m) => {
+      const b = m.el.getBoundingClientRect();
+      const cx = b.left + b.width / 2 - +gsap.getProperty(m.el, 'x'), cy = b.top + b.height / 2 - +gsap.getProperty(m.el, 'y');
+      const dx = cx - px, dy = cy - py, dist = Math.hypot(dx, dy) || 1, f = Math.max(0, 1 - dist / 260);
+      m.x(dx / dist * f * 30); m.y(dy / dist * f * 30); m.r(dx / dist * f * 10);
+    });
+    const nx = px / innerWidth - 0.5, ny = py / innerHeight - 0.5;
+    bits.forEach((b) => { b.x(-nx * b.k * 2); b.y(-ny * b.k * 2); });
+  };
+  root.addEventListener('pointermove', (e) => { px = e.clientX; py = e.clientY; if (!raf) raf = requestAnimationFrame(run); });
+  root.addEventListener('pointerleave', () => { movers.forEach((m) => { m.x(0); m.y(0); m.r(0); }); bits.forEach((b) => { b.x(0); b.y(0); }); });
+}
+```
+
+### `src/motion/ribbon.ts`
+```ts
+import { RIBBON_WORDS } from '../util';
+import { $, gsap, lerp, live } from './env';
+
+/* TRANSITION: ribbon. The slogans run along the band at 70 px/s, faster while the page scrolls. */
+export function initRibbon(el: HTMLElement) {
+  if (!live) return;
+  const text = $<SVGTextElement>('text', el), tp = $<SVGTextPathElement>('textPath', el);
+  let seg = 0, off = 0, last = performance.now(), boost = 0, on = true, lastY = scrollY;
+  const measure = () => { seg = text.getSubStringLength(0, RIBBON_WORDS.length); };
+  measure(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+  document.fonts?.addEventListener('loadingdone', measure);
+  new IntersectionObserver((es) => { on = es[0].isIntersecting; }).observe(el);
+  gsap.ticker.add(() => {
+    const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const dy = scrollY - lastY; lastY = scrollY; boost = lerp(boost, dy * 4, 0.12);
+    if (!on || !seg) return;
+    off = (off + (70 + boost) * dt) % seg; if (off < 0) off += seg;
+    tp.setAttribute('startOffset', (-off).toFixed(1));
+  });
+}
+```
+
+### `src/motion/about.ts`
+```ts
+import { $$, clamp, live, ScrollTrigger } from './env';
+
+/* BLOCK: about. The section holds still (sticky, 300vh) while the paragraph inks in letter by letter: a tomato front
+   runs through the text and fades to ink behind it; the three facts pop in on the way. */
+export function initAbout(root: HTMLElement) {
+  if (!live) return;
+  const chars = $$('.about-text i', root), facts = $$('.about-fact', root), n = chars.length, TAIL = 9;
+  root.classList.add('is-live');
+  let last = 0;
+  const paint = (p: number) => {
+    const front = Math.round(clamp((p - 0.06) / 0.8, 0, 1) * (n + TAIL));
+    if (front === last) return;
+    for (let i = Math.max(0, Math.min(last, front) - TAIL - 1); i < Math.min(n, Math.max(last, front) + 1); i++) {
+      const behind = front - i;
+      chars[i].style.color = behind <= 0 ? '' : behind > TAIL ? 'var(--ink)' : `color-mix(in srgb,var(--accent) ${Math.round(100 - behind / TAIL * 100)}%,var(--ink))`;
+    }
+    last = front;
+    facts.forEach((f, i) => f.classList.toggle('is-in', p > [0.26, 0.5, 0.74][i]));
+  };
+  ScrollTrigger.create({ trigger: root, start: 'top top', end: 'bottom bottom', onUpdate: (s) => paint(s.progress), onRefresh: (s) => paint(s.progress) });
+}
+```
+
+### `src/motion/conveyor.ts`
+```ts
+import { $, $$, gsap, live } from './env';
+
+/* TRANSITION: conveyor. The track slides from the right to the left while it crosses the screen; the pizzas turn. */
+export function initConveyor(el: HTMLElement) {
+  if (!live) { el.style.overflowX = 'auto'; return; }
+  const track = $('.conv-track', el);
+  gsap.fromTo(track, { x: () => innerWidth * 0.12 }, { x: () => -(track.scrollWidth - innerWidth * 0.88), ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 0.6, invalidateOnRefresh: true } });
+  $$('.conv-tile img', el).forEach((img, i) => { if (!img.closest('.conv-tile--art')) gsap.fromTo(img, { rotation: -30 }, { rotation: 30 * (i % 2 ? -1 : 1) + 20, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 0.6 } }); });
+}
+```
+
+### `src/motion/menu.ts`
+```ts
+import { DATA } from '../content';
+import { $, $$, gsap, layoutChanged, live, ScrollTrigger } from './env';
+
+/* BLOCK: menu. Cards open up from a small rounded window as they arrive; the filter rebuilds the grid (FLIP) and the
+   survivors slide to their new seats. */
+export function initMenu(root: HTMLElement) {
+  const items = DATA.menu.items;
+  const cards = $$('.menu-card', root), filters = $$('.menu-filters .chip', root);
+  if (live) cards.forEach((c, i) => gsap.fromTo($('.menu-tile', c), { clipPath: 'inset(26% 24% 26% 24% round 16px)', rotation: i % 2 ? 3 : -3 }, { clipPath: 'inset(0% 0% 0% 0% round 16px)', rotation: 0, ease: 'power1.out', scrollTrigger: { trigger: c, start: 'top 98%', end: 'top 58%', scrub: true } }));
+  if (live) {
+    const tags = $$('.menu-end .tag', root);
+    ScrollTrigger.create({ trigger: $('.menu-end', root), start: 'top 78%', once: true, onEnter: () => { gsap.from(tags, { scale: 0.4, opacity: 0, rotation: '-=18', duration: 0.5, ease: 'back.out(2)', stagger: 0.12 }); } });
+  }
+
+  const applyFilter = (tag: string) => {
+    const before = live ? cards.map((c) => (c.hidden ? null : c.getBoundingClientRect())) : [];
+    cards.forEach((c) => { c.hidden = !(tag === 'All' || items[+c.dataset.i!].tags.includes(tag)); });
+    layoutChanged();
+    if (!live) return;
+    cards.forEach((c, i) => {
+      if (c.hidden) return;
+      gsap.killTweensOf(c);
+      const now = c.getBoundingClientRect(), was = before[i];
+      if (was) gsap.fromTo(c, { x: was.left - now.left, y: was.top - now.top }, { x: 0, y: 0, duration: 0.6, ease: 'power3.out', clearProps: 'transform' });
+      else gsap.fromTo(c, { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'power3.out', clearProps: 'transform,opacity' });
+    });
+  };
+  filters.forEach((b) => b.addEventListener('click', () => {
+    if (b.getAttribute('aria-pressed') === 'true') return;
+    filters.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    applyFilter(b.dataset.filter!);
+  }));
+}
+```
+
+### `src/motion/delivery.ts`
+```ts
+import { DATA } from '../content';
+import { clockText } from '../util';
+import { $, $$, clamp, docTop, gsap, lerp, mqPhone, reduced } from './env';
+
+type Pt = [number, number];
+
+/* BLOCK: delivery. A single fat line loops through the four steps and is drawn by the scroll; the courier rides its
+   tip, turning with the line. The steps wake up as the courier reaches them and the clock runs from the first stop to
+   the doorbell. Runs with reduced motion too (it then jumps instead of easing). */
+export function initDelivery(root: HTMLElement) {
+  const d = DATA.delivery;
+  const stage = $('.delivery-stage', root), svg = $<SVGSVGElement>('.delivery-line', root), path = $<SVGPathElement>('path', svg), rider = $('.delivery-rider', root);
+  const steps = $$('.delivery-step', root), icons = $$('.delivery-icon', root), endTag = $('.delivery-end', root);
+  const time = $('.delivery-clock b', root), status = $('.delivery-clock span', root);
+
+  /* the line as a polyline: points, the length up to each point, and the lowest y reached so far */
+  let xs: number[] = [], ys: number[] = [], ls: number[] = [], top: number[] = [], marks: number[] = [];
+  let total = 0, pos = -1, drawn = -1, heading = 90, lastT = 0, lit = -2, shown = '';
+  const push = (x: number, y: number) => { const n = xs.length; if (n) total += Math.hypot(x - xs[n - 1], y - ys[n - 1]); xs.push(x); ys.push(y); ls.push(total); top.push(n ? Math.max(top[n - 1], y) : y); };
+  const curve = (a: Pt, c1: Pt, c2: Pt, b: Pt) => { const n = Math.max(10, Math.ceil((Math.hypot(c1[0] - a[0], c1[1] - a[1]) + Math.hypot(c2[0] - c1[0], c2[1] - c1[1]) + Math.hypot(b[0] - c2[0], b[1] - c2[1])) / 5)); for (let k = 1; k <= n; k++) { const t = k / n, u = 1 - t; push(u * u * u * a[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * b[0], u * u * u * a[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * b[1]); } };
+  const down = (a: Pt, b: Pt, k = 0.55) => curve(a, [a[0], a[1] + (b[1] - a[1]) * k], [b[0], b[1] - (b[1] - a[1]) * k], b);
+
+  function measure() {
+    const W = stage.offsetWidth, H = stage.offsetHeight, sr = stage.getBoundingClientRect(), phone = mqPhone.matches, u = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
+    const P = icons.map((i): Pt => { const r = i.getBoundingClientRect(); return [r.left - sr.left + r.width / 2, r.top - sr.top + r.height / 2]; });
+    const er = endTag.getBoundingClientRect(), E: Pt = [er.left - sr.left + er.width / 2, er.top - sr.top - (phone ? 44 : 62) * u];
+    xs = []; ys = []; ls = []; top = []; marks = []; total = 0;
+    /* one smooth S between neighbouring stops; the stops themselves are staggered left and right at every width */
+    const S: Pt = [phone ? W * 0.3 : W * 0.84, phone ? 40 * u : 0];
+    push(S[0], S[1]); down(S, P[0], 0.6); marks.push(xs.length - 1);
+    for (let i = 0; i < P.length - 1; i++) { down(P[i], P[i + 1], 0.6); marks.push(xs.length - 1); }
+    down(P[P.length - 1], E, 0.6); marks.push(xs.length - 1);
+    svg.setAttribute('width', String(W)); svg.setAttribute('height', String(H)); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    let dd = `M${xs[0].toFixed(1)} ${ys[0].toFixed(1)}`; for (let i = 1; i < xs.length; i++) dd += `L${xs[i].toFixed(1)} ${ys[i].toFixed(1)}`;
+    path.setAttribute('d', dd); path.setAttribute('pathLength', total.toFixed(1)); path.style.strokeDasharray = `${total.toFixed(1)} ${total.toFixed(1)}`;
+    pos = -1; drawn = -1; update(performance.now());
+  }
+  const at = (v: number) => { let lo = 0, hi = ls.length - 1; if (v <= ls[0]) return 0; if (v >= ls[hi]) return hi; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ls[m] <= v) lo = m; else hi = m; } return lo + (v - ls[lo]) / Math.max(1e-6, ls[hi] - ls[lo]); };
+  const sample = (arr: number[], i: number) => { const a = Math.floor(i), b = Math.min(arr.length - 1, a + 1); return lerp(arr[a], arr[b], i - a); };
+
+  function update(now: number) {
+    if (!xs.length) return;
+    /* how far down the stage the reader is: the line is drawn to the first point that reaches that height */
+    const want = scrollY + innerHeight * 0.62 - docTop(stage);
+    let lo = 0, hi = top.length - 1;
+    if (want <= top[0]) hi = 0; else if (want < top[hi]) { while (hi - lo > 1) { const m = (lo + hi) >> 1; if (top[m] < want) lo = m; else hi = m; } }
+    const goal = ls[hi];
+    const dt = Math.min(0.064, Math.max(0.001, (now - lastT) / 1000)); lastT = now;
+    const first = pos < 0;
+    if (first || reduced()) pos = goal; else pos += (goal - pos) * (1 - Math.exp(-dt * 5.5));
+    if (Math.abs(goal - pos) < 0.4) pos = goal;
+    if (pos === drawn) return; drawn = pos;
+    const i = at(pos), x = sample(xs, i), y = sample(ys, i), a = Math.max(0, i - 3), b = Math.min(xs.length - 1, i + 3);
+    path.style.strokeDashoffset = Math.max(0, total - pos).toFixed(1);
+    const aim = Math.atan2(sample(ys, b) - sample(ys, a), sample(xs, b) - sample(xs, a)) * 180 / Math.PI, turn = ((aim - heading + 540) % 360) - 180;
+    heading += first || reduced() ? turn : turn * (1 - Math.exp(-dt * 16));
+    rider.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${heading.toFixed(1)}deg)`;
+    let idx = -1; marks.forEach((m, k) => { if (k < steps.length && i >= m - 2) idx = k; });
+    if (idx !== lit) { steps.forEach((s, k) => s.classList.toggle('is-on', k <= idx)); status.textContent = d.steps[Math.max(0, idx)].status; lit = idx; }
+    const p = clamp((pos - ls[marks[0]]) / Math.max(1, total - ls[marks[0]]), 0, 1), t = clockText(Math.round(d.minutes * 60 * (1 - p)));
+    if (t !== shown) { time.textContent = t; shown = t; }
+  }
+  root.classList.add('is-live');
+  measure();
+  gsap.ticker.add(() => update(performance.now()));
+  addEventListener('route:measure', measure);
+}
+```
+
+### `src/motion/reviews.ts`
+```ts
+import { DATA, pad2 } from '../content';
+import { $, $$, gsap, live, mqHover, ScrollTrigger } from './env';
+
+/* BLOCK: reviews.
+   1. A stack of cards lying on top of each other: the top one lies straight, the rest are turned. Click the upper half
+      and the top card flies up and goes to the back; click the lower half and the last one comes back from below.
+      Arrows and the arrow keys do the same. One click made mid-flight is remembered and played right after.
+   2. On a mouse, the cursor turns into an arrow that shows which way the click will send the cards.
+   3. The three numbers count up once. */
+export function initReviews(root: HTMLElement) {
+  const d = DATA.reviews, n = d.items.length;
+  const panel = $('.reviews-panel', root), stack = $('.reviews-stack', root), cards = $$('.reviews-card', stack), count = $('.reviews-count', root);
+  const turns = [-7.5, 6.8, -5.5, 8.2, -8.5, 6.2], rest = (i: number) => turns[i % turns.length];
+  let cur = 0, busy = false, queued = 0;
+  const depth = (i: number) => (i - cur + n) % n;
+  const turn = (card: HTMLElement, deg: number) => { if (live) gsap.set(card, { rotation: deg, yPercent: 0 }); else card.style.setProperty('--rot', deg + 'deg'); };
+  const restack = () => {
+    cards.forEach((c, i) => { c.style.zIndex = String(n - depth(i)); c.setAttribute('aria-hidden', String(i !== cur)); if (!live) turn(c, i === cur ? 0 : rest(i)); });
+    count.textContent = `${pad2(cur + 1)} / ${pad2(n)}`;
+  };
+  cards.forEach((c, i) => turn(c, i === cur ? 0 : rest(i))); restack();
+  const settle = () => { restack(); busy = false; if (queued) { const q = queued; queued = 0; go(q); } };
+  const next = () => {
+    const from = cur, to = (cur + 1) % n, out = cards[from];
+    if (!live) { cur = to; restack(); return; }
+    busy = true;
+    gsap.to(cards[to], { rotation: 0, duration: 0.35, ease: 'power2.out', overwrite: true });
+    gsap.to(out, {
+      yPercent: -140, rotation: rest(from) + (from % 2 ? -9 : 9), duration: 0.38, ease: 'power2.inOut', overwrite: true,
+      onComplete: () => {
+        cur = to; restack(); out.style.zIndex = '0';
+        gsap.to(out, { yPercent: 0, rotation: rest(from), duration: 0.38, ease: 'power2.out', overwrite: true, onComplete: settle });
+      }
+    });
+  };
+  const prev = () => {
+    const from = cur, to = (cur - 1 + n) % n, inc = cards[to];
+    if (!live) { cur = to; restack(); return; }
+    busy = true;
+    gsap.to(cards[from], { rotation: rest(from), duration: 0.35, ease: 'power2.out', overwrite: true });
+    gsap.to(inc, {
+      yPercent: 120, rotation: rest(to) + (to % 2 ? -8 : 8), duration: 0.38, ease: 'power2.inOut', overwrite: true,
+      onComplete: () => {
+        cur = to; restack(); inc.style.zIndex = String(n + 10);
+        gsap.to(inc, { yPercent: 0, rotation: 0, duration: 0.38, ease: 'power2.out', overwrite: true, onComplete: settle });
+      }
+    });
+  };
+  function go(dir: number) { if (n < 2) return; if (busy) { queued = dir; return; } (dir > 0 ? next : prev)(); }
+  $$('.reviews-arrow', root).forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); go(+b.dataset.dir!); }));
+  stack.addEventListener('keydown', (e) => { if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); go(1); } if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } });
+  const upper = (e: MouseEvent) => { const r = panel.getBoundingClientRect(); return e.clientY - r.top < r.height / 2; };
+  panel.addEventListener('click', (e) => { if ((e.target as Element).closest('.reviews-arrow')) return; go(!mqHover.matches || upper(e) ? 1 : -1); });
+
+  if (live && mqHover.matches) {
+    const cur2 = $('.reviews-cursor', root);
+    const x = gsap.quickTo(cur2, 'x', { duration: 0.15, ease: 'power2.out' }), y = gsap.quickTo(cur2, 'y', { duration: 0.15, ease: 'power2.out' });
+    let dir = 180, shown = false;
+    gsap.set(cur2, { scale: 0, opacity: 0, rotation: dir });
+    panel.classList.add('has-cursor');
+    const show = (on: boolean) => { if (on === shown) return; shown = on; gsap.to(cur2, on ? { scale: 1, opacity: 1, duration: 0.3, ease: 'back.out(2)', overwrite: 'auto' } : { scale: 0, opacity: 0, duration: 0.2, ease: 'power2.in', overwrite: 'auto' }); };
+    const aim = (e: PointerEvent) => { const want = upper(e) ? 180 : 0; if (want !== dir) { dir = want; gsap.to(cur2, { rotation: dir, duration: 0.25, ease: 'power2.out' }); } };
+    panel.addEventListener('pointerenter', (e) => { const r = panel.getBoundingClientRect(); gsap.set(cur2, { x: e.clientX - r.left, y: e.clientY - r.top }); dir = upper(e) ? 180 : 0; gsap.set(cur2, { rotation: dir }); show(true); });
+    panel.addEventListener('pointermove', (e) => { const r = panel.getBoundingClientRect(); x(e.clientX - r.left); y(e.clientY - r.top); aim(e); show(!(e.target as Element).closest('.reviews-arrow')); });
+    panel.addEventListener('pointerleave', () => show(false));
+  }
+  if (!live) return;
+  const nums = $$('.reviews-stat b', root);
+  ScrollTrigger.create({ trigger: panel, start: 'top 70%', once: true, onEnter: () => nums.forEach((el, i) => { const s = d.stats[i], o = { v: 0 }; gsap.to(o, { v: s.value, duration: 1.4, delay: i * 0.12, ease: 'power3.out', onUpdate: () => { el.textContent = o.v.toFixed(s.decimals) + s.suffix; } }); }) });
+}
+```
+
+### `src/motion/order.ts`
+```ts
+import { $$, gsap, live, ScrollTrigger } from './env';
+
+/* BLOCK: order. The two stickers on the headline land once (the form and the door are React, components/Order.tsx). */
+export function initOrder(root: HTMLElement) {
+  if (!live) return;
+  const tags = $$('.order-head .tag', root);
+  ScrollTrigger.create({ trigger: root, start: 'top 60%', once: true, onEnter: () => { gsap.from(tags, { scale: 0.4, opacity: 0, rotation: '-=18', duration: 0.5, ease: 'back.out(2)', stagger: 0.14 }); } });
+}
+```
+
+### `src/motion/footer.ts`
+```ts
+import { $, $$, clamp, gsap, layoutChanged, live, ScrollTrigger } from './env';
+
+/* BLOCK: footer. The wordmark is fitted to the full width; the heading rises line by line; the wordmark grows with the
+   scroll (starting squashed to 15%) and, once the end is reached, settles with one spring. */
+export function initFooter(root: HTMLElement) {
+  const brand = $('.foot-brand', root), all = $$('.foot-letter', brand);
+  const fit = () => {
+    brand.style.fontSize = '100px';
+    const natural = all.reduce((w, l) => w + l.getBoundingClientRect().width, 0);
+    brand.style.fontSize = (100 * brand.clientWidth / Math.max(1, natural)).toFixed(1) + 'px';
+  };
+  fit(); addEventListener('resize', fit);
+  /* refit once the display face is in: fonts.ready can resolve before a font has even started loading */
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fit(); layoutChanged(); });
+  document.fonts?.addEventListener('loadingdone', () => { fit(); layoutChanged(); });
+  if (!live) return;
+
+  gsap.from($$('.foot-say-mask > span', root), { yPercent: 115, opacity: 0, duration: 0.8, stagger: 0.1, ease: 'back.out(1.6)', scrollTrigger: { trigger: root, start: 'top 80%', toggleActions: 'play none none none' } });
+  let sprung = false;
+  const spring = () => { if (sprung) return; sprung = true; gsap.killTweensOf(brand); gsap.to(brand, { scaleY: 1, duration: 1.4, ease: 'elastic.out(1.2,0.35)', overwrite: 'auto' }); };
+  gsap.set(brand, { scaleY: 0.15 });
+  ScrollTrigger.create({
+    trigger: root, start: 'top bottom', end: 'bottom bottom',
+    onUpdate: (self) => {
+      if (self.progress >= 0.9) { spring(); return; }
+      sprung = false;
+      const pull = Math.min(Math.abs(self.getVelocity() || 0) / 1500, 0.25);
+      const target = self.direction === 1 ? 0.15 + self.progress * 1.15 + pull : 0.15 + self.progress * 0.95;
+      gsap.to(brand, { scaleY: clamp(target, 0.15, 1.4), duration: 0.1, ease: 'power1.out', overwrite: 'auto' });
+    },
+    onLeave: spring,
+    onLeaveBack: () => { sprung = false; gsap.killTweensOf(brand); gsap.to(brand, { scaleY: 0.15, duration: 0.25, ease: 'power2.out', overwrite: 'auto' }); }
+  });
+}
+```
+
+### `src/styles/fonts.css`
+```css
+/* Self-hosted, OFL (licences beside the files in public/fonts). Bricolage Grotesque is one variable file per script
+   with the optical size, width and weight axes; Geist one variable file per script (weights 400–600 are used). */
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
+  font-display: swap;
+  src: url(/fonts/bricolage-grotesque-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
+  font-display: swap;
+  src: url(/fonts/bricolage-grotesque-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(/fonts/geist-cyrillic.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(/fonts/geist-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url(/fonts/geist-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+```
+
+### `src/styles/base.css`
+```css
+/* Hot Slice design system: scaling, colours, type roles, ui pieces (cta, chip, tag, link), section head.
+   Blocks restyle through --bg --ink --accent --accent-2 --surface --muted --on-accent; themes remap them. */
+/* scaling system: every size is in rem, and 1rem is 16px at the width each tier was designed for
+   (desktop 1440, tablet 834, large phone 550, phone 390). Inside a tier the whole layout scales with the viewport. */
+:root{
+  --size-unit:16; --size-container-ideal:1440; --size-container-min:992px; --size-container-max:1920px;
+  --size-container:clamp(var(--size-container-min),100vw,var(--size-container-max));
+  --size-font:calc(var(--size-container) / (var(--size-container-ideal) / var(--size-unit)));
+}
+@media (max-width:991px){:root{--size-container-ideal:834;--size-container-min:768px;--size-container-max:991px}}
+@media (max-width:767px){:root{--size-container-ideal:550;--size-container-min:480px;--size-container-max:767px}}
+@media (max-width:479px){:root{--size-container-ideal:390;--size-container-min:320px;--size-container-max:479px}}
+html{font-size:var(--size-font)}
+:root{
+  --c-cream:#FFF4DA; --c-paper:#FFFBF0; --c-sand:#F6E7C3; --c-yellow:#FFC93C; --c-ink:#23120B; --c-tomato:#E8371E; --c-basil:#1E8E4E;
+
+  --bg:var(--c-cream); --ink:var(--c-ink); --accent:var(--c-tomato); --accent-2:var(--c-basil);
+  --surface:var(--c-paper); --muted:var(--c-sand); --on-accent:var(--c-cream);
+  --radius:1rem;
+  --font-display:'Bricolage Grotesque','Arial Narrow',system-ui,sans-serif;
+  --font-text:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
+
+  --fs-hero:clamp(3.875rem,min(12.4vw,21vh),12.5rem);
+  --fs-sec:clamp(2.75rem,7vw,6.5rem);
+  --fs-step:clamp(2.75rem,4.8vw,4.375rem);
+  --fs-say:clamp(1.875rem,4.2vw,3.625rem);
+  --fs-name:clamp(1.25rem,1.7vw,1.5625rem);
+  --fs-lead:clamp(1.0625rem,1.45vw,1.3125rem);
+  --fs-body:max(14px,1rem);
+  --fs-cap:max(12px,.875rem);
+  --fs-micro:max(11px,.7812rem);
+
+  --m:1.25rem;
+  --sec:clamp(6rem,11vw,10rem);
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --ease-in-out:cubic-bezier(.76,0,.24,1);
+  --ease-back:cubic-bezier(.34,1.56,.64,1);
+}
+[data-theme="tomato"]{--bg:var(--c-tomato);--ink:var(--c-cream);--accent:var(--c-cream);--on-accent:var(--c-tomato)}
+[data-theme="yellow"]{--bg:var(--c-yellow)}
+
+*,*::before,*::after{box-sizing:border-box}
+*{margin:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-stopped{overflow:hidden}
+body{font:400 var(--fs-body)/1.4 var(--font-text);background:var(--c-cream);color:var(--c-ink);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+img,svg{display:block;max-width:100%}
+img{height:auto}
+a{color:inherit}
+ul,ol{list-style:none;padding:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+h1,h2,h3,h4{font:inherit}
+:focus-visible{outline:2px solid var(--c-basil);outline-offset:.1875rem;border-radius:.625rem}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.page{position:relative;z-index:1;overflow:clip;background:var(--c-cream)}
+[data-block]{position:relative;background:var(--bg);color:var(--ink)}
+
+/* type roles */
+.h-hero,.h-sec,.h-step,.h-name{font-family:var(--font-display);font-weight:800;font-stretch:75%;text-transform:uppercase;letter-spacing:-.005em}
+.h-hero{font-size:var(--fs-hero);line-height:.8;color:var(--accent)}
+.h-sec{font-size:var(--fs-sec);line-height:.84;text-wrap:balance}
+.h-step{font-size:var(--fs-step);line-height:.86;color:var(--accent)}
+.h-name{font-size:var(--fs-name);line-height:.92}
+.h-say{font:700 var(--fs-say)/1 var(--font-display);font-stretch:94%;letter-spacing:-.025em;text-wrap:balance}
+.t-lead{font-size:var(--fs-lead);line-height:1.3}
+.t-cap{font-size:var(--fs-cap);line-height:1.3;font-weight:500}
+.t-micro{font-size:var(--fs-micro);line-height:1.3;font-weight:500}
+.label{font:500 max(12px,clamp(.8125rem,1.25vw,1.125rem))/1.15 var(--font-text);text-transform:uppercase}
+.num{font-variant-numeric:tabular-nums}
+
+/* ui: cta button — small pill, the fill grows out of the arrow dot */
+.cta{--d:2rem;position:relative;display:inline-flex;align-items:center;justify-content:space-between;gap:.75rem;height:calc(var(--d) + .375rem);padding:.1875rem .1875rem .1875rem 1.0625rem;border-radius:62.4375rem;
+  background:var(--c-ink);color:var(--c-cream);font:500 max(11.5px,.8125rem)/1 var(--font-text);text-decoration:none;white-space:nowrap;overflow:hidden;isolation:isolate;will-change:transform}
+.cta::before{content:'';position:absolute;z-index:-1;right:.1875rem;top:.1875rem;width:var(--d);height:var(--d);border-radius:50%;background:var(--c-tomato);transform:scale(0);transition:transform 600ms var(--ease-out)}
+.cta-dot{flex:none;display:grid;place-items:center;width:var(--d);height:var(--d);border-radius:50%;background:var(--c-tomato);color:var(--c-cream);transition:background-color 300ms ease,color 300ms ease}
+.cta-dot svg{width:34%;height:34%}
+.cta--l{--d:2.5rem;font-size:max(12.5px,.9375rem);padding-left:1.375rem;gap:1rem}
+.cta--light{background:var(--c-paper);color:var(--c-ink)}
+.cta--wide{width:100%}
+@media (hover:hover) and (pointer:fine){
+  .cta:hover::before{transform:scale(16)}
+  .cta:hover .cta-dot{background:var(--c-ink);color:var(--c-cream)}
+  .cta--light:hover{color:var(--c-cream)}
+  .cta:hover .cta-dot svg{animation:cta-nod 820ms var(--ease-back) infinite}
+}
+.cta:active{transform:scale(.97)}
+@keyframes cta-nod{0%,100%{transform:rotate(0)}30%{transform:rotate(-26deg)}}
+
+/* ui: chip — nav pill, a scribble fills it on hover */
+.chip{position:relative;display:inline-flex;align-items:center;height:2rem;padding:0 .9375rem;border-radius:62.4375rem;background:var(--c-paper);color:var(--c-ink);
+  font:500 max(12px,.875rem)/1 var(--font-text);text-decoration:none;white-space:nowrap;overflow:hidden;isolation:isolate;transition:color 160ms ease 150ms,background-color 240ms ease;-webkit-tap-highlight-color:transparent}
+.chip svg{position:absolute;z-index:-1;inset:0;width:100%;height:100%;max-width:none}
+.chip span{position:relative;pointer-events:none}
+.chip svg{pointer-events:none}
+.chip path{fill:none;stroke:var(--c-tomato);stroke-width:12.5;stroke-linecap:butt;stroke-linejoin:round;stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset 420ms cubic-bezier(.65,0,.35,1)}
+.chip[aria-pressed="true"]{background:var(--c-ink);color:var(--c-cream)}
+@media (hover:hover) and (pointer:fine){
+  .chip:hover{color:var(--c-cream)}
+  .chip:hover path{stroke-dashoffset:0}
+}
+.tag{display:inline-flex;align-items:center;padding:.5625rem 1rem .625rem;border-radius:62.4375rem;background:var(--c-ink);color:var(--c-cream);font:500 clamp(.75rem,1.05vw,.9375rem)/1 var(--font-text);white-space:nowrap;text-transform:none;letter-spacing:0;font-stretch:normal;user-select:none;transform:rotate(var(--r,0deg))}
+.tag--accent{background:var(--c-tomato)}
+.link{text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;padding-bottom:2px;transition:background-size 320ms var(--ease-out)}
+@media (hover:hover) and (pointer:fine){.link:hover{background-size:0 1px;background-position:100% 100%}}
+
+/* section head: small label at the left edge, title in the centre */
+.sec-head{position:relative;padding:0 var(--m);text-align:center}
+.sec-head .label{position:absolute;left:var(--m);top:.35em}
+@media (max-width:991px){.sec-head .label{position:static;display:block;margin-bottom:.875rem}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms!important;animation:none!important}
+}
+```
+
+### `src/styles/header.css`
+```css
+/* header */
+.hd{position:fixed;z-index:60;inset:0 0 auto 0;height:4.625rem;padding:0 var(--m);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;pointer-events:none}
+.hd > *{pointer-events:auto}
+.hd-nav{display:flex;gap:.5rem;justify-self:start}
+.hd-logo{justify-self:center;display:inline-flex;align-items:center;height:2.375rem;padding:0 .875rem;border-radius:62.4375rem;font:800 1.875rem/1 var(--font-display);font-stretch:75%;letter-spacing:0;text-transform:uppercase;color:var(--c-tomato);text-decoration:none;transition:background-color 300ms ease}
+.hd.is-scrolled .hd-logo{background:var(--c-paper)}
+.hd-end{justify-self:end;display:flex;align-items:center;gap:1.375rem}
+.hd-hours{transition:opacity 240ms ease,visibility 240ms}
+.hd.is-scrolled .hd-hours{opacity:0;visibility:hidden}
+@media (max-width:767px){.hd{height:3.875rem}.hd-hours,.hd-nav .chip:nth-child(n+2){display:none}.hd-logo{font-size:1.625rem;padding:0 .75rem;height:2.125rem}}
+```
+
+### `src/styles/hero.css`
+```css
+/* BLOCK: hero */
+.hero{--d:clamp(27.5rem,min(66vw,118vh),65rem);z-index:0;min-height:max(100svh,37.5rem);padding:calc(4.625rem + clamp(.375rem,2.4vh,1.625rem)) var(--m) 0;overflow-x:clip;overflow-y:visible;text-align:center}
+.hero-title{position:relative;z-index:3;display:inline-block}
+.hero-line{display:block;white-space:nowrap}
+.hero-pill{position:absolute;z-index:2;will-change:transform}
+.hero-loop{position:absolute;z-index:0;height:auto;overflow:visible;pointer-events:none}
+.hero-loop--l{left:-4.5vw;top:30%;width:clamp(10rem,19.5vw,18.75rem)}
+.hero-loop--r{right:-6.5vw;top:9%;width:clamp(10.625rem,21vw,20.625rem)}
+.hero-loop path{fill:none;stroke:var(--accent);stroke-linecap:round;stroke-linejoin:round}
+.hero-loop circle{fill:var(--accent)}
+/* the pizza is placed with `bottom`, not a transform: GSAP owns the transform, and a baked-in pixel offset would not follow a resize */
+.hero-globe{position:absolute;z-index:1;left:50%;bottom:calc(var(--d) * -.68);width:var(--d);height:var(--d);margin-left:calc(var(--d) / -2)}
+.hero-spin,.hero-disc{position:absolute;inset:0}
+.hero-disc img{width:100%;height:100%;animation:hero-roll 90s linear infinite}
+@keyframes hero-roll{to{transform:rotate(-360deg)}}
+.hero-rider{position:absolute;z-index:2;left:50%;bottom:calc(100% - 1.1%);width:19%;margin-left:-9.500%;transform-origin:50% 100%;animation:hero-bob 620ms ease-in-out infinite alternate}
+@keyframes hero-bob{from{transform:translateY(0) rotate(-.6deg)}to{transform:translateY(-.1562rem) rotate(.8deg)}}
+.hero-bit{position:absolute;z-index:1;width:var(--s,2.75rem);height:var(--s,2.75rem);animation:hero-float var(--t,6s) ease-in-out infinite alternate;pointer-events:none}
+.hero-bit svg{width:100%;height:100%;overflow:visible;transform:rotate(var(--a,0deg))}
+@keyframes hero-float{from{transform:translateY(-.3125rem) rotate(-5deg)}to{transform:translateY(.375rem) rotate(6deg)}}
+@media (max-width:991px){
+  .hero{padding-top:calc(3.875rem + 2.5rem)}
+  .hero-title{font-size:20.500vw}
+  .hero-pill:nth-of-type(3){left:-3%!important;top:-20%!important}
+  .hero-pill:nth-of-type(4){left:auto!important;right:-5%;top:10%!important}
+  .hero-pill:nth-of-type(5){left:1%!important;top:102%!important}
+  .hero-loop--l{left:-11vw;top:46%;bottom:auto;width:27vw}
+  .hero-loop--r{right:-11vw;top:30%;width:28vw}
+  .hero-bit{--s:1.875rem!important}
+}
+/* phones, tablets and any portrait window: the pizza hangs right under the headline instead of off the bottom edge,
+   so the courier is always close to the words and the pizza fills whatever is left of the first screen */
+@media (max-width:991px),(max-aspect-ratio:1/1){
+  .hero{--d:118vw;display:flex;flex-direction:column;align-items:center;min-height:100svh}
+  .hero-globe{position:relative;left:auto;bottom:auto;flex:none;margin:calc(var(--d) * .143 + 11vw) 0 calc(var(--d) * -.6)}
+}
+@media (max-width:767px){.hero{--d:140vw}}
+@media (max-width:479px){
+  .hero{--d:168vw}
+  .hero-loop--l{width:32vw;left:-13vw;top:32%}
+  .hero-loop--r{width:34vw;right:-13vw}
+}
+```
+
+### `src/styles/ribbon.css`
+```css
+/* TRANSITION: ribbon (hero → about) */
+/* the band's highest point sits just under the hero's bottom edge, so the first screen shows the pizza only and the ribbon arrives with the scroll */
+[data-transition="ribbon"]{position:relative;z-index:4;margin-top:-6.4vw;overflow:clip;pointer-events:none}
+.ribbon-under{fill:var(--c-cream)}
+.ribbon-svg{display:block;width:max(100%,61.25rem);max-width:none;height:auto;margin-left:50%;transform:translateX(-50%)}
+.ribbon-band{fill:none;stroke:var(--c-tomato);stroke-width:118}
+.ribbon-text{font-family:var(--font-display);font-weight:800;font-stretch:75%;font-size:4.125rem;fill:var(--c-cream);text-transform:uppercase;letter-spacing:.5px}
+```
+
+### `src/styles/about.css`
+```css
+/* BLOCK: about */
+.about{padding:var(--sec) var(--m)}
+.about-pin{display:grid;justify-items:center;align-content:center;gap:clamp(1.75rem,5vh,3.5rem);text-align:center}
+.about.is-live{height:300vh;padding:0 var(--m)}
+.about.is-live .about-pin{position:sticky;top:0;height:100vh;height:100svh}
+.about-wrap{position:relative;max-width:min(83.75rem,100%)}
+.about-text{font-size:clamp(1.875rem,5.300vw,5.25rem);line-height:.98}
+@media (max-width:991px){.about-text{font-size:3.375rem}}
+@media (max-width:767px){.about-text{font-size:2.75rem}}
+@media (max-width:479px){.about-text{font-size:2.25rem}}
+.about.is-live .about-text i{color:color-mix(in srgb,var(--accent) 38%,var(--bg))}
+.about-text i{font-style:normal}
+.about-text span{display:inline-block}
+.about-fact{position:absolute;z-index:2;transition:transform 420ms var(--ease-back),opacity 200ms ease}
+.about-fact .tag{font-size:clamp(.8125rem,1.2vw,1.0625rem);padding:.6875rem 1.25rem .75rem}
+.about.is-live .about-fact:not(.is-in){opacity:0;transform:scale(.6) rotate(-10deg)}
+.about-fact:nth-of-type(1){right:2%;top:-2.875rem}
+.about-fact:nth-of-type(2){left:4%;bottom:-3.375rem}
+.about-fact:nth-of-type(3){right:9%;bottom:-4.125rem}
+@media (max-width:991px){
+  .about.is-live{height:260vh}
+  .about-fact:nth-of-type(1){right:0;top:-2.75rem}
+  .about-fact:nth-of-type(2){left:0;bottom:-3rem}
+  .about-fact:nth-of-type(3){right:0;bottom:-5.75rem}
+}
+```
+
+### `src/styles/conveyor.css`
+```css
+/* TRANSITION: conveyor (about → menu) */
+[data-transition="conveyor"]{overflow:clip;padding:0 0 var(--sec);background:var(--c-cream)}
+.conv-track{display:flex;gap:.875rem;width:max-content;padding:0 var(--m);will-change:transform}
+.conv-tile{position:relative;flex:none;width:clamp(15rem,30vw,27.5rem);aspect-ratio:1;border-radius:var(--radius);overflow:hidden;display:grid;place-items:center;background:var(--tile,var(--c-yellow));color:var(--tile-ink,var(--c-ink))}
+.conv-tile img{width:82%;height:82%;object-fit:contain}
+.conv-tile--art img{width:74%}
+.conv-big{font:800 clamp(4.5rem,10.500vw,9.375rem)/.8 var(--font-display);font-stretch:75%;text-transform:uppercase;text-align:center}
+.conv-note{position:absolute;left:1.125rem;bottom:1rem;right:1.125rem;display:flex;justify-content:space-between;gap:.75rem}
+```
+
+### `src/styles/menu.css`
+```css
+/* BLOCK: menu */
+.menu{padding-bottom:var(--sec)}
+.menu-filters{display:flex;flex-wrap:wrap;justify-content:center;gap:.375rem;margin-top:clamp(1.25rem,2.6vw,2.125rem);padding:0 var(--m)}
+.menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(2.25rem,4.4vw,4rem) 1.25rem;padding:0 var(--m);margin-top:clamp(2.25rem,5vw,4.5rem)}
+.menu-card[hidden]{display:none}
+.menu-tile{position:relative;aspect-ratio:1/1.18;border-radius:var(--radius);background:var(--tile,var(--c-yellow));display:grid;place-items:center;overflow:hidden;will-change:clip-path,transform}
+.menu-pie{width:80%;transition:transform 700ms var(--ease-out);will-change:transform}
+.menu-tags{position:absolute;left:.875rem;top:.875rem;display:flex;gap:.3125rem}
+.menu-tag{display:inline-flex;align-items:center;gap:.375rem;height:1.5rem;padding:0 .625rem;border-radius:62.4375rem;background:var(--c-paper);color:var(--c-ink);font:500 max(11px,.75rem)/1 var(--font-text)}
+.menu-tag::before{content:'';width:.375rem;height:.375rem;border-radius:50%;background:var(--dot,var(--c-ink))}
+.menu-tag[data-tag="Spicy"]{--dot:var(--c-tomato)}
+.menu-tag[data-tag="Veggie"]{--dot:var(--c-basil)}
+.menu-row{display:flex;align-items:center;gap:.75rem;margin-top:.875rem}
+.menu-price{flex:none;display:grid;place-items:center;width:2.875rem;height:2.875rem;border-radius:50%;background:var(--c-ink);color:var(--c-cream);font:500 max(12px,.875rem)/1 var(--font-text)}
+.menu-info{min-width:0;flex:1}
+.menu-desc{margin-top:.3125rem;color:var(--accent);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu-add{flex:none;display:grid;place-items:center;width:2.375rem;height:2.375rem;border-radius:50%;background:var(--c-tomato);color:var(--c-cream);transition:transform 300ms var(--ease-back),background-color 200ms ease}
+.menu-add svg{width:.875rem;height:.875rem;transition:transform 300ms var(--ease-back)}
+.menu-add:active{transform:scale(.9)}
+.menu-add.is-added{background:var(--c-basil)}
+.menu-add.is-added svg{transform:rotate(90deg)}
+.menu-end{position:relative;display:grid;justify-items:center;gap:clamp(1.375rem,3vw,2.25rem);margin-top:var(--sec);padding:0 var(--m);text-align:center}
+.menu-end-title{position:relative;width:max-content;max-width:100%;font-size:clamp(2.375rem,5.600vw,5.125rem);color:var(--accent)}
+.menu-end .tag{position:absolute}
+.menu-end .tag:nth-of-type(1){left:-7%;top:2%;--r:-7deg}
+.menu-end .tag:nth-of-type(2){right:-17%;bottom:-3%;--r:5deg}
+@media (hover:hover) and (pointer:fine){
+  .menu-card:hover .menu-pie{transform:rotate(14deg) scale(1.05)}
+  .menu-add:hover{transform:scale(1.12) rotate(90deg)}
+}
+@media (max-width:991px){.menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem .75rem}
+  .menu-end .tag:nth-of-type(1){left:0;top:-2.5rem}
+  .menu-end .tag:nth-of-type(2){right:0;bottom:-2.5rem}
+  .menu-end{gap:3.625rem}}
+@media (max-width:479px){.menu-grid{grid-template-columns:minmax(0,1fr)}.menu-tile{aspect-ratio:1/1}}
+```
+
+### `src/styles/delivery.css`
+```css
+/* BLOCK: delivery */
+.delivery{padding:var(--sec) 0 0}
+.delivery-stage{position:relative;margin-top:clamp(1.25rem,3vw,3rem);padding:0 var(--m) clamp(13.125rem,30vh,18.75rem)}
+.delivery-line{position:absolute;z-index:0;left:0;top:0;max-width:none;overflow:visible;pointer-events:none}
+.delivery-line path{fill:none;stroke:var(--accent);stroke-width:.9375rem;stroke-linecap:round;stroke-linejoin:round}
+.delivery-step{position:relative;z-index:1;width:max-content;max-width:100%;margin-left:var(--x,0%);padding-top:clamp(7.5rem,22vh,13.75rem)}
+.delivery-name{display:flex;align-items:center;gap:.16em;white-space:nowrap}
+.delivery-icon{position:relative;z-index:2;flex:none;width:1.06em;height:1.06em;transition:transform 520ms var(--ease-back)}
+.delivery-icon svg{width:100%;height:100%;overflow:visible}
+.delivery-step.is-on .delivery-icon{transform:rotate(-10deg) scale(1.14)}
+.delivery-bubble{position:absolute;z-index:3;left:44%;top:calc(100% + 1rem);width:14.875rem;padding:.8125rem 1.25rem .875rem;border-radius:1.875rem;background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--accent);font:500 var(--fs-micro)/1.32 var(--font-text);
+  transform:rotate(-4deg);transform-origin:0 50%;transition:transform 520ms var(--ease-back),opacity 220ms ease}
+.delivery.is-live .delivery-step:not(.is-on) .delivery-bubble{opacity:0;transform:rotate(-14deg) scale(.7)}
+.delivery-end{position:absolute;z-index:2;left:50%;bottom:clamp(3.25rem,8vh,5.625rem);transform:translateX(-50%)}
+.delivery-rider{position:absolute;z-index:4;left:0;top:0;width:0;height:0;will-change:transform;pointer-events:none}
+.delivery-rider svg{position:absolute;left:-3.375rem;top:-1.9375rem;width:6.75rem;height:3.875rem;max-width:none;overflow:visible}
+.delivery-clock{position:sticky;z-index:5;bottom:1.375rem;width:max-content;margin:0 auto;display:flex;align-items:center;gap:.625rem;height:2.5rem;padding:0 1rem 0 .375rem;border-radius:62.4375rem;background:var(--c-ink);color:var(--c-cream);font:500 max(11.5px,.8125rem)/1 var(--font-text)}
+.delivery-clock b{display:grid;place-items:center;height:1.75rem;min-width:3.875rem;padding:0 .625rem;border-radius:62.4375rem;background:var(--c-tomato);font-weight:600;font-variant-numeric:tabular-nums}
+/* phones: the names break into two lines and are thrown left and right, like on desktop, so the line still has somewhere to swing */
+@media (max-width:767px){
+  .delivery-step{width:auto;max-width:none;margin:0;display:grid;justify-items:start;padding-left:var(--pad,0%);padding-top:clamp(5.5rem,15vh,8.5rem)}
+  .delivery-step:nth-child(odd){justify-items:end;padding-left:0;padding-right:var(--pad,0%)}
+  .delivery-name{display:grid;grid-template-columns:auto auto;justify-content:start;align-items:center;gap:.04em .14em;font-size:3.125rem}
+  .delivery-name span:last-child{grid-column:1/-1}
+  .delivery-step:nth-child(odd) .delivery-name{justify-items:end;justify-content:end}
+  .delivery-bubble{position:relative;left:auto;top:auto;margin-top:.75rem;width:min(14.5rem,64vw);transform:rotate(-3deg);transform-origin:0 50%}
+  .delivery-step:nth-child(odd) .delivery-bubble{transform:rotate(3deg);transform-origin:100% 50%}
+  .delivery.is-live .delivery-step:nth-child(odd):not(.is-on) .delivery-bubble{transform:rotate(12deg) scale(.7)}
+  .delivery-line path{stroke-width:.5625rem}
+  .delivery-rider svg{left:-2.25rem;top:-1.3125rem;width:4.5rem;height:2.625rem}
+}
+```
+
+### `src/styles/reviews.css`
+```css
+/* BLOCK: reviews */
+.reviews{padding:var(--sec) 0}
+.reviews-panel{position:relative;margin:clamp(1.75rem,4vw,3.5rem) var(--m) 0;min-height:min(55rem,92vh);padding:clamp(4.5rem,9vh,6.5rem) var(--m) clamp(5.25rem,10vh,7rem);border-radius:var(--radius);background:var(--bg);color:var(--ink);display:grid;place-items:center;overflow:clip;will-change:transform}
+.reviews-stats{position:absolute;left:0;right:0;top:1.375rem;display:flex;justify-content:center;flex-wrap:wrap;gap:.5rem}
+.reviews-stat{display:inline-flex;align-items:center;gap:.5rem;height:2rem;padding:0 .875rem;border-radius:62.4375rem;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c-cream) 55%,transparent);font:500 max(11.5px,.8125rem)/1 var(--font-text)}
+.reviews-stat b{font-weight:600;font-variant-numeric:tabular-nums}
+.reviews-stack{-webkit-user-select:none;user-select:none;display:grid;width:min(52.5rem,100%);outline-offset:.625rem;border-radius:var(--radius)}
+.reviews-card{grid-area:1/1;display:flex;flex-direction:column;justify-content:space-between;gap:clamp(1.75rem,4vw,3.5rem);min-height:clamp(23.75rem,34vw,29.375rem);padding:clamp(1.375rem,3.2vw,2.875rem);border-radius:var(--radius);background:var(--c-paper);color:var(--c-tomato);
+  box-shadow:0 0 0 1.5px var(--c-tomato);transform:rotate(var(--rot,0deg));will-change:transform;backface-visibility:hidden}
+.reviews-top{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+.reviews-stars{display:flex;gap:2px}
+.reviews-pie{display:inline-flex;align-items:center;height:1.625rem;padding:0 .6875rem;border-radius:62.4375rem;box-shadow:inset 0 0 0 1.5px currentColor;white-space:nowrap}
+.reviews-stars svg{width:.9375rem;height:.9375rem}
+.reviews-stars svg.is-off{opacity:.22}
+.reviews-btm{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(1.125rem,3vw,2.75rem);align-items:center}
+.reviews-who{display:grid;justify-items:center;gap:.625rem;text-align:center;min-width:7.5rem}
+.reviews-face{display:grid;place-items:center;width:clamp(4rem,7vw,6rem);aspect-ratio:1;border-radius:50%;background:var(--face,var(--c-yellow));color:var(--c-ink);font:800 clamp(1.75rem,3vw,2.625rem)/1 var(--font-display);font-stretch:75%}
+.reviews-nav{position:absolute;left:0;right:0;bottom:1.5rem;display:flex;justify-content:center;align-items:center;gap:.625rem}
+.reviews-arrow{display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor;transition:background-color 200ms ease,color 200ms ease,transform 200ms var(--ease-out)}
+.reviews-arrow svg{width:.875rem;height:.875rem}
+.reviews-arrow:active{transform:scale(.92)}
+.reviews-count{min-width:5.2em;text-align:center}
+.reviews-cursor{position:absolute;z-index:6;left:0;top:0;width:3.25rem;height:3.25rem;margin:-1.625rem 0 0 -1.625rem;border-radius:50%;background:var(--c-ink);color:var(--c-cream);display:grid;place-items:center;pointer-events:none;opacity:0;will-change:transform}
+.reviews-cursor svg{width:1rem;height:1rem}
+@media (hover:hover) and (pointer:fine){
+  .reviews-panel.has-cursor{cursor:none}
+  .reviews-panel.has-cursor .reviews-arrow{cursor:pointer}
+  .reviews-arrow:hover{background:var(--c-cream);color:var(--c-tomato)}
+}
+@media (max-width:767px){
+  .reviews-panel{min-height:0;padding-top:5.5rem}
+  .reviews-stats{gap:.375rem;top:1.125rem}
+  .reviews-stat{height:1.75rem;padding:0 .625rem;gap:.375rem;font-size:max(11px,.75rem)}
+  .reviews-btm{grid-template-columns:minmax(0,1fr)}
+  .reviews-who{grid-template-columns:auto 1fr;justify-items:start;text-align:left;column-gap:.875rem}
+  .reviews-face{grid-row:span 2}
+  .reviews-card{min-height:26.875rem}
+}
+```
+
+### `src/styles/faq.css`
+```css
+/* BLOCK: faq, written as a chat */
+.faq{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:var(--m);padding:0 var(--m) var(--sec)}
+.faq-side{display:flex;flex-direction:column;justify-content:space-between;gap:3rem;min-height:min(40rem,72vh)}
+.faq-title{margin-top:clamp(1.125rem,2.4vw,2.125rem)}
+.faq-art{width:min(100%,26.875rem);height:auto;overflow:visible}
+.faq-art .faq-arrow{transform-box:fill-box;transform-origin:80% 10%;transition:transform 520ms var(--ease-back)}
+.faq-art.is-poke .faq-arrow{transform:translate(-.75rem,.75rem) rotate(-6deg)}
+.faq-list{display:grid;gap:.5rem;align-content:start;padding-top:clamp(0px,3vw,2.75rem)}
+.faq-qbtn{display:block;width:100%;text-align:left;padding:1.0625rem 1.625rem 1.125rem;border-radius:1.625rem 1.625rem 1.625rem .375rem;background:var(--muted);font:500 clamp(.9375rem,1.25vw,1.125rem)/1.25 var(--font-text);box-shadow:inset 0 0 0 1.5px transparent;
+  transition:background-color 260ms ease,box-shadow 260ms ease}
+.faq-q.is-open .faq-qbtn{width:fit-content;max-width:100%;background:transparent;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.faq-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows 460ms var(--ease-out)}
+.faq-a > div{overflow:hidden;visibility:hidden;transition:visibility 460ms}
+.faq-q.is-open .faq-a{grid-template-rows:1fr}
+.faq-q.is-open .faq-a > div{visibility:visible}
+.faq-reply{display:flex;justify-content:flex-end;align-items:flex-end;gap:.625rem;padding:.5rem 0 .625rem}
+.faq-reply p{max-width:min(29.375rem,78%);padding:1.125rem 1.5rem 1.1875rem;border-radius:1.625rem 1.625rem .375rem 1.625rem;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 22%,transparent);font-size:clamp(.9375rem,1.25vw,1.125rem);line-height:1.34;
+  transform:translateY(.5rem) scale(.96);transform-origin:100% 100%;opacity:0;transition:transform 460ms var(--ease-out),opacity 260ms ease}
+.faq-q.is-open .faq-reply p{transform:none;opacity:1}
+.faq-me{flex:none;display:grid;place-items:center;width:3.25rem;height:3.25rem;border-radius:50%;background:var(--accent)}
+.faq-me svg{width:1.75rem;height:1.75rem}
+@media (hover:hover) and (pointer:fine){.faq-q:not(.is-open) .faq-qbtn:hover{background:color-mix(in srgb,var(--muted) 70%,var(--c-yellow))}}
+@media (max-width:991px){
+  .faq{grid-template-columns:minmax(0,1fr);gap:2rem}
+  .faq-side{min-height:0;gap:1.25rem}
+  .faq-art{width:13.125rem;order:-1;display:none}
+  .faq-me{width:2.5rem;height:2.5rem}.faq-me svg{width:1.375rem;height:1.375rem}
+  .faq-reply p{max-width:84%}
+}
+```
+
+### `src/styles/order.css`
+```css
+/* BLOCK: order */
+.order{padding:0 var(--m) var(--sec);background:var(--c-cream)}
+.order-panel{position:relative;border-radius:var(--radius);background:var(--bg);padding:clamp(3.5rem,7vw,6.5rem) clamp(1.125rem,5vw,5rem) clamp(2.5rem,5vw,4.5rem);overflow:clip}
+.order-head{position:relative;width:max-content;max-width:100%;margin:0 auto;text-align:center}
+.order-head .tag{position:absolute}
+.order-head .tag:nth-of-type(1){left:-13%;top:8%;--r:-8deg}
+.order-head .tag:nth-of-type(2){right:-12%;bottom:6%;--r:6deg}
+.order-lead{margin:1.125rem auto 0;max-width:30ch;text-align:center;text-wrap:balance}
+.order-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1.5rem,5vw,5rem);align-items:end;max-width:65rem;margin:clamp(2.25rem,5vw,4rem) auto 0}
+.order-ticket{background:var(--c-paper);border-radius:var(--radius);padding:clamp(1.125rem,2vw,1.75rem)}
+.order-ticket[hidden],.order-done[hidden]{display:none}
+.order-ticket-head{display:flex;justify-content:space-between;gap:.75rem;padding-bottom:.75rem;border-bottom:1.5px solid var(--c-ink)}
+.order-lines{margin-top:.875rem;display:grid;gap:.5625rem;font-size:max(12.5px,.9375rem)}
+.order-row{display:flex;align-items:baseline;gap:.5rem}
+.order-row i{flex:1;border-bottom:1.5px dotted color-mix(in srgb,var(--c-ink) 28%,transparent);transform:translateY(-.1875rem);min-width:.875rem}
+.order-row b{font-weight:600;font-variant-numeric:tabular-nums}
+.order-qty{display:inline-flex;align-items:center;gap:.375rem;margin-right:2px}
+.order-qty span{min-width:1.1em;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.order-step{display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--muted);font-weight:600;font-size:max(12px,.875rem);line-height:1;transition:background-color 160ms ease,color 160ms ease}
+.order-empty{color:color-mix(in srgb,var(--c-ink) 72%,transparent)}
+.order-total{margin-top:.75rem;padding-top:.75rem;border-top:1.5px solid var(--c-ink)}
+.order-sum{font:800 1.625rem/1 var(--font-display);font-stretch:75%}
+.order-fields{display:grid;grid-template-columns:1.4fr 1fr;gap:.625rem;margin-top:1.25rem}
+.order-field label{display:block;margin-bottom:.375rem}
+.order-field input{width:100%;height:2.75rem;padding:0 .875rem;border-radius:.75rem;border:1.5px solid color-mix(in srgb,var(--c-ink) 26%,transparent);background:transparent;font-size:1rem;transition:border-color 160ms ease}
+.order-field input::placeholder{color:color-mix(in srgb,var(--c-ink) 40%,transparent)}
+.order-field input:focus{outline:none;border-color:var(--c-ink)}
+.order-field input[aria-invalid="true"]{border-color:var(--c-tomato)}
+.order-err{display:block;margin-top:.3125rem;font-size:var(--fs-micro);font-weight:500;color:color-mix(in srgb,var(--c-tomato) 82%,var(--c-ink))}
+.order-err:empty{display:none}
+.order-submit{margin-top:1rem}
+.order-note{margin-top:.75rem;color:color-mix(in srgb,var(--c-ink) 66%,transparent)}
+.order-done{background:var(--c-paper);border-radius:var(--radius);padding:clamp(1.125rem,2vw,1.75rem)}
+.order-done p{margin-top:.75rem;max-width:40ch}
+.order-done .cta{margin-top:1.125rem}
+.order-scene{position:relative;justify-self:center;width:min(100%,18.75rem);perspective:68.75rem}
+.order-door{position:relative;display:block;width:100%;aspect-ratio:655/984;cursor:pointer}
+.order-inside,.order-leaf{position:absolute;left:22.29%;top:8.435%;width:60.458%;height:80.793%}
+.order-inside{background:radial-gradient(120% 80% at 50% 100%,var(--c-yellow) 0%,var(--c-tomato) 46%,var(--c-ink) 100%);display:grid;place-items:end center;padding-bottom:14%}
+.order-inside span{font:800 clamp(1.25rem,2vw,1.75rem)/1 var(--font-display);font-stretch:75%;text-transform:uppercase;color:var(--c-cream);opacity:0;transform:translateY(.5rem);transition:opacity 260ms ease 120ms,transform 420ms var(--ease-out) 120ms}
+.order-frame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.order-leaf{transform-origin:0 50%;transition:transform 640ms cubic-bezier(.32,.72,0,1);backface-visibility:hidden;will-change:transform}
+.order.is-open .order-leaf{transform:rotateY(74deg)}
+.order.is-open .order-inside span{opacity:1;transform:none}
+@media (max-width:991px){
+  .order-head .tag:nth-of-type(1){left:-6%;top:-38%}
+  .order-head .tag:nth-of-type(2){right:-6%;bottom:-34%}
+  .order-lead{margin-top:2.125rem}
+  .order-main{grid-template-columns:minmax(0,1fr)}
+  .order-ticket,.order-done{width:100%;max-width:35rem;margin-inline:auto}
+  .order-scene{width:12.5rem;order:-1}
+  .order-fields{grid-template-columns:minmax(0,1fr)}
+}
+```
+
+### `src/styles/footer.css`
+```css
+/* BLOCK: footer */
+.foot{position:relative;display:flex;flex-direction:column;min-height:100vh;min-height:100svh;padding:6rem var(--m) 0;overflow:clip}
+.foot-loops{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.foot-loops path{fill:none;stroke:var(--c-cream);stroke-width:26;stroke-linecap:round;opacity:.1}
+.foot-top{position:relative;display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,.5fr));gap:var(--m)}
+.foot-say{font-size:clamp(2.125rem,4.200vw,3.875rem);max-width:9.5em}
+.foot-top .cta{margin-top:1.375rem}
+.foot-mail{margin-top:clamp(1.75rem,4vw,3rem);display:grid;gap:.375rem;justify-items:start}
+.foot-mail span,.foot-col h3{opacity:.62}
+.foot-col{display:grid;gap:.75rem;align-content:start}
+.foot-col ul{display:grid;gap:.375rem}
+.foot-col li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 .625rem}
+.foot-col li span{white-space:nowrap}
+.foot-col li span:nth-child(2){opacity:.62;white-space:nowrap}
+.foot-btm{position:relative;margin-top:auto;padding-top:clamp(2.5rem,6vw,5rem)}
+.foot-legal{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.foot-brand{display:flex;justify-content:center;margin-top:.5rem;font:800 22vw/.74 var(--font-display);font-stretch:75%;color:var(--c-cream);white-space:nowrap;user-select:none;-webkit-user-select:none;transform-origin:50% 100%;will-change:transform}
+.foot-letter{display:inline-block}
+.foot-say-mask{display:block;overflow:clip;padding-bottom:.08em;margin-bottom:-.08em}
+.foot-say-mask > span{display:block}
+.foot-letter--gap{width:.2em}
+@media (max-width:991px){
+  .foot{min-height:0;padding-top:5.25rem}
+  .foot-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2rem var(--m)}
+  .foot-top > div:first-child{grid-column:1/-1}
+}
+```
+
+### `src/styles/cart.css`
+```css
+/* floating cart */
+.cart{position:fixed;z-index:55;right:var(--m);bottom:var(--m);display:inline-flex;align-items:center;gap:.5625rem;height:2.5rem;padding:0 .375rem 0 1rem;border-radius:62.4375rem;background:var(--c-ink);color:var(--c-cream);font:500 max(11.5px,.8125rem)/1 var(--font-text);text-decoration:none;
+  opacity:0;visibility:hidden;transform:translateY(.625rem) scale(.96);transition:opacity 200ms ease,transform 320ms var(--ease-out),visibility 200ms}
+.cart.is-on{opacity:1;visibility:visible;transform:none}
+.cart b{display:grid;place-items:center;height:1.75rem;min-width:1.75rem;padding:0 .5625rem;border-radius:62.4375rem;background:var(--c-tomato);font-weight:600;font-variant-numeric:tabular-nums}
+```
+
+## Done when
+- `npm run build` (type check + build) passes and `npm run lint` reports no warnings or errors.
+- The dev server opens on the cream hero: the two lines rise in, the stickers pop on, the sauce drizzles draw
+  themselves and the pizza rises from the bottom edge with the courier bobbing on top; moving the pointer makes the
+  stickers lean away and the toppings drift.
+- Scrolling: the tomato ribbon rises with its slogans running, the about paragraph inks in red-to-ink while the
+  section holds, the conveyor slides sideways, the menu tiles open from small windows, the red line draws itself
+  through the four steps with the courier at its tip and the clock counting down, then the reviews panel, the chat
+  FAQ, the yellow order panel and the tomato footer whose wordmark stretches and springs.
+- Interactions: filters regroup the menu; "+" fills the ticket and shows the floating "Your box" pill; − / + change
+  quantities; hovering "Send it over" opens the door; an empty or too-short address shows its error; a valid address
+  and phone show the confirmation and "Start another order" resets everything; review clicks flip the stack (upper
+  half forward, lower half back); FAQ questions open one at a time; header links glide to their blocks.
+- No console errors, no requests to any other host, no horizontal scroll at 1280 × 720, 1440 × 900, 1920 × 1080,
+  2560 × 1080, 768 × 1024 and 390 × 844.
+
+## Gotchas
+- No `StrictMode` in `src/main.tsx`: the motion attaches to the rendered page once; a second mount would add every
+  ScrollTrigger and ticker twice.
+- Keep the stylesheet import order in `src/main.tsx`: later blocks override earlier rules at the same specificity.
+- Keep the markup's element types and order: the CSS places stickers and steps with `:nth-of-type` / `:nth-child`.
+- The about text is split into one `<i>` per letter inside a `<span>` per word, joined by plain spaces; the spaces
+  are what lets it wrap.
+- Timers are written `window.setTimeout` where their ids are stored: a fresh scaffold pulls in `@types/node`, whose
+  `setTimeout` returns a `Timeout`, not a `number`.
+- The delivery line is measured from the step icons' real positions; anything that changes the page height must fire
+  `layout:change` (`layoutChanged()` in `src/motion/env.ts`), which refreshes ScrollTrigger and re-measures it.
+- The in-app browser pane of some editors pauses `requestAnimationFrame` while hidden, so the page can look stuck
+  there; check the site in a normal browser tab.
